@@ -4,13 +4,14 @@ from datetime import date
 from pathlib import Path
 from typing import Callable
 
-from fastapi import Request
-from sqlalchemy import Engine, create_engine, inspect, select
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy import Engine, create_engine, event, select, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, sessionmaker, with_loader_criteria
 from sqlalchemy.pool import StaticPool
 
-from app.models import AppMeta, Base, Budget, Transaction
+from app.auth import Principal, current_principal
+from app.models import Account, AppMeta, Base, Budget, Owned, Transaction, Versioned
 
 CATEGORIES = ["Food", "Transport", "Shopping", "Education", "Housing", "Utilities", "Health", "Entertainment", "Other", "Salary"]
 
@@ -35,6 +36,7 @@ def make_engine(url: str, *, testing: bool = False) -> Engine:
             cursor.close()
 
         return engine
+    kwargs.update(pool_recycle=240, pool_timeout=15)
     return create_engine(url, **kwargs)
 
 
@@ -98,30 +100,82 @@ def seed_demo_data(session: Session, today: date | None = None) -> None:
     for offset in (-1, 0):
         period = month_shift(current, offset)
         for category, limit_rupees in [("Overall", 36000), ("Food", 7500), ("Transport", 4000), ("Shopping", 5000)]:
-            existing = session.scalar(select(Budget).where(Budget.period == period, Budget.category == category))
+            existing = session.scalar(select(Budget).where(Budget.period == period, Budget.category == category).execution_options(include_deleted=True))
             if existing is None:
                 session.add(Budget(period=period, category=category, limit_paise=limit_rupees * 100, is_demo=True))
+            elif existing.is_deleted:
+                existing.is_deleted = False
+                existing.limit_paise = limit_rupees * 100
+                existing.is_demo = True
     session.flush()
 
 
 def initialize_database(engine: Engine, session_factory: sessionmaker[Session], *, seed_on_first_creation: bool = True) -> None:
-    """Create schema and persist a one-time seed marker, including when seeding is disabled."""
-    if engine.dialect.name == "sqlite":
-        database_file = engine.url.database
-        database_existed = bool(database_file and database_file != ":memory:" and Path(database_file).expanduser().exists())
-    else:
-        database_existed = bool(inspect(engine).get_table_names())
+    """Add private tables only. Legacy transactions/budgets remain unclaimed and unchanged.
+
+    Demo creation is now explicit and account-scoped, never a global startup side effect.
+    ``seed_on_first_creation`` is retained for call compatibility, not auto-seeding.
+    """
     Base.metadata.create_all(engine)
     with session_factory() as session:
-        marker = session.get(AppMeta, "demo_seed_initialized")
+        marker = session.get(AppMeta, "account_schema_v1")
         if marker is None:
-            if seed_on_first_creation and not database_existed:
-                seed_demo_data(session)
-            session.add(AppMeta(key="demo_seed_initialized", value="true"))
+            session.add(AppMeta(key="account_schema_v1", value="legacy-preserved-unclaimed"))
             session.commit()
 
 
-def get_db_from_request(request: Request):
+@event.listens_for(Session, "do_orm_execute")
+def _scope_account_queries(execute_state):
+    owner = execute_state.session.info.get("owner_id")
+    if owner is None:
+        return  # Internal migration/administration sessions; never exposed by an API.
+    execute_state.statement = execute_state.statement.options(
+        with_loader_criteria(Owned, lambda row: row.owner_id == owner, include_aliases=True)
+    )
+    if not execute_state.execution_options.get("include_deleted"):
+        execute_state.statement = execute_state.statement.options(
+            with_loader_criteria(Versioned, lambda row: row.is_deleted.is_(False), include_aliases=True)
+        )
+
+
+@event.listens_for(Session, "before_flush")
+def _stamp_account_changes(session, _flush_context, _instances):
+    owner = session.info.get("owner_id")
+    changed = False
+    for row in list(session.new) + list(session.dirty) + list(session.deleted):
+        if isinstance(row, Owned):
+            if owner is None:
+                raise ValueError("Account-owned writes require an explicit account scope")
+            if row in session.new and not row.owner_id:
+                row.owner_id = owner
+            if row.owner_id != owner:
+                raise ValueError("Cross-account write rejected")
+        if isinstance(row, Versioned) and row in session.deleted:
+            raise ValueError("Financial records must be tombstoned, not hard-deleted")
+        if isinstance(row, Versioned) and (row in session.new or session.is_modified(row, include_collections=False)):
+            if row not in session.new:
+                row.revision += 1
+            changed = True
+    if changed:
+        account = session.get(Account, owner)
+        if account is None:
+            raise ValueError("Account must exist before financial writes")
+        account.data_version += 1
+
+
+def get_db_from_request(request: Request, principal: Principal = Depends(current_principal)):
+    expected_owner = request.headers.get("x-spendwise-owner")
+    if expected_owner is not None and expected_owner != principal.id:
+        raise HTTPException(401, "The signed-in account changed. Reopen the workspace before syncing or editing.")
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and not expected_owner:
+        raise HTTPException(403, "The request must be bound to the active account.")
     factory: Callable[[], Session] = request.app.state.session_factory
     with factory() as session:
+        session.info["owner_id"] = principal.id
+        # Serialize account writes so revision checks and idempotency receipts are atomic.
+        writing = request.method not in {"GET", "HEAD", "OPTIONS"}
+        if session.get_bind().dialect.name == "sqlite":
+            session.execute(text("BEGIN IMMEDIATE" if writing else "BEGIN"))
+        if writing:
+            session.scalar(select(Account).where(Account.id == principal.id).with_for_update())
         yield session

@@ -29,4 +29,8 @@ def get_anomalies(session: Db, period: str | None = None):
 
 @router.get("/forecast")
 def get_forecast(session: Db, period: str | None = None):
-    return forecast(session, _period(period))
+    selected = _period(period)
+    try:
+        return forecast(session, selected)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

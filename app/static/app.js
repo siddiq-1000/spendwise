@@ -34,6 +34,8 @@
     transactionPage: 1, pageSize: 20, transactionSearch: '', transactionCategory: '', transactionType: '',
     conversation: [], importFeedback: null
   };
+  let pageRequestGeneration = 0;
+  let assistantRequestId = 0;
   const titles = {
     dashboard: ['Monthly financial overview.', 'Monitor spending progress against your monthly plan.', 'FINANCIAL WORKSPACE'],
     transactions: ['Transaction register.', 'Review, categorize, and reconcile every recorded transaction.', 'ACTIVITY LOG'],
@@ -116,10 +118,18 @@
     if (type.includes('application/json') && payload === null) throw new Error('The server returned an unreadable response.');
     return payload;
   }
-  function toast(message, kind = 'success') {
+  function toast(message, kind = 'success', action = null) {
     const node = el('div', `toast ${kind}`, message);
+    let timeout = 4200;
+    if (action) {
+      const retry = button(action.label, 'button-secondary button-small', action.handler);
+      retry.style.pointerEvents = 'auto';
+      retry.style.marginLeft = '10px';
+      node.append(retry);
+      timeout = 10000;
+    }
     toastRegion.append(node);
-    window.setTimeout(() => node.remove(), 4200);
+    window.setTimeout(() => node.remove(), timeout);
   }
   function setBusy(message = 'Getting your numbers in order…') {
     pageContent.setAttribute('aria-busy', 'true');
@@ -189,35 +199,58 @@
     if (!window.confirm('Reset synthetic demo records and demo budgets? Your own transactions and budgets will be preserved.')) return;
     try {
       const result = await api('/api/demo/reset', { method: 'POST', body: { confirm: true } });
-      toast(`Demo data reset. ${safeNumber(result.demo_count)} synthetic records are available.`, 'success');
-      await refreshMeta();
-      await loadCurrentPage();
+      await refreshAfterMutation(`Demo data reset. ${safeNumber(result.demo_count)} synthetic records are available.`);
     } catch (error) { toast(readableError(error), 'error'); }
   }
   async function clearDemo() {
     if (!window.confirm('Remove synthetic demo transactions and budgets? Your own transactions and budgets will be preserved. This cannot be undone.')) return;
     try {
       const result = await api('/api/demo', { method: 'DELETE', body: { confirm: true } });
-      toast(`${safeNumber(result.deleted)} synthetic records cleared. Your own data was kept.`, 'success');
-      await refreshMeta();
-      await loadCurrentPage();
+      await refreshAfterMutation(`${safeNumber(result.deleted)} synthetic records cleared. Your own data was kept.`);
     } catch (error) { toast(readableError(error), 'error'); }
   }
   async function loadCurrentPage() {
+    const requestId = ++pageRequestGeneration;
+    const requestedPage = state.page;
     setPageHeading();
-    if (state.page === 'assistant') { renderAssistant(); return; }
+    if (requestedPage === 'assistant') { renderAssistant(); return true; }
     setBusy();
     try {
-      if (state.page === 'transactions') await loadTransactions();
-      else if (state.page === 'budgets') await loadBudgets();
-      else if (state.page === 'insights') await loadInsights();
-      else await loadDashboard();
-    } catch (error) { showPageError(error, loadCurrentPage); }
+      if (requestedPage === 'transactions') return await loadTransactions(false, requestId);
+      if (requestedPage === 'budgets') return await loadBudgets(requestId);
+      if (requestedPage === 'insights') return await loadInsights(requestId);
+      return await loadDashboard(requestId);
+    } catch (error) {
+      if (requestId !== pageRequestGeneration || requestedPage !== state.page) return false;
+      showPageError(error, loadCurrentPage);
+      return false;
+    }
   }
   async function refreshAfterMutation(successText) {
     toast(successText, 'success');
+    try {
+      await refreshCurrentView();
+    } catch (error) {
+      notifyRefreshFailure(error);
+    }
+  }
+  async function refreshCurrentView() {
     await refreshMeta();
-    await loadCurrentPage();
+    const refreshed = await loadCurrentPage();
+    if (!refreshed) throw new Error('The saved data could not be reloaded.');
+  }
+  function notifyRefreshFailure(error) {
+    toast(`Your change was saved, but the view could not be refreshed: ${readableError(error)}`, 'error', {
+      label: 'Retry refresh',
+      handler: async () => {
+        try {
+          await refreshCurrentView();
+          toast('View refreshed.', 'success');
+        } catch (retryError) {
+          notifyRefreshFailure(retryError);
+        }
+      }
+    });
   }
 
   function panel(title, subtitle, right) {
@@ -377,8 +410,9 @@
     table.append(thead, tbody); wrap.append(table);
     return wrap;
   }
-  async function loadDashboard() {
+  async function loadDashboard(requestId) {
     const data = await api(`/api/dashboard?${getPeriodQuery()}`);
+    if (requestId !== pageRequestGeneration || state.page !== 'dashboard') return false;
     const root = el('div', 'page-section');
     const kpis = el('div', 'kpi-grid');
     const kpiDefinitions = [
@@ -424,7 +458,9 @@
     const insightPanel = panel('A note from your numbers', 'A measured read of this month', link('/assistant', 'Explore with the agent →'));
     insightPanel.section.append(el('p', 'example-intro', observation));
     root.append(insightPanel.section);
+    if (requestId !== pageRequestGeneration || state.page !== 'dashboard') return false;
     setReady(root);
+    return true;
   }
 
   function makeSelect(label, options, selected = '', className = 'field-control') {
@@ -438,26 +474,37 @@
     });
     return select;
   }
-  async function loadTransactions(preserveSearchFocus = false) {
+  async function loadTransactions(preserveSearchFocus = false, requestId = ++pageRequestGeneration) {
     const params = new URLSearchParams({ period: state.period, page: String(state.transactionPage), page_size: String(state.pageSize) });
     if (state.transactionSearch.trim()) params.set('search', state.transactionSearch.trim());
     if (state.transactionCategory) params.set('category', state.transactionCategory);
     if (state.transactionType) params.set('transaction_type', state.transactionType);
     const response = await api(`/api/transactions?${params.toString()}`);
+    if (requestId !== pageRequestGeneration || state.page !== 'transactions') return false;
     renderTransactions(response, preserveSearchFocus);
+    return true;
+  }
+  function queueTransactionReload(preserveSearchFocus = false, delay = 0) {
+    const requestId = ++pageRequestGeneration;
+    const load = () => loadTransactions(preserveSearchFocus, requestId).catch((error) => {
+      if (requestId === pageRequestGeneration && state.page === 'transactions') showPageError(error, loadCurrentPage);
+    });
+    if (delay) return window.setTimeout(load, delay);
+    load();
+    return null;
   }
   function renderTransactions(response, preserveSearchFocus = false) {
     const root = el('div', 'page-section');
     const toolbar = el('div', 'toolbar');
     const search = el('input', 'field-control search-control'); search.type = 'search'; search.placeholder = 'Search descriptions or merchants'; search.setAttribute('aria-label', 'Search transactions'); search.value = state.transactionSearch;
     let searchTimer;
-    search.addEventListener('input', () => { state.transactionSearch = search.value; state.transactionPage = 1; clearTimeout(searchTimer); searchTimer = setTimeout(() => loadTransactions(true).catch((error) => toast(readableError(error), 'error')), 300); });
+    search.addEventListener('input', () => { state.transactionSearch = search.value; state.transactionPage = 1; clearTimeout(searchTimer); searchTimer = queueTransactionReload(true, 300); });
     const categories = [{ label: 'All categories', value: '' }, ...(state.meta.categories || []).map((category) => ({ label: category, value: category }))];
     const category = makeSelect('Filter by category', categories, state.transactionCategory);
-    category.addEventListener('change', () => { state.transactionCategory = category.value; state.transactionPage = 1; loadTransactions().catch((error) => showPageError(error, loadCurrentPage)); });
+    category.addEventListener('change', () => { state.transactionCategory = category.value; state.transactionPage = 1; queueTransactionReload(); });
     const types = [{ label: 'All types', value: '' }, { label: 'Expenses', value: 'expense' }, { label: 'Income', value: 'income' }];
     const type = makeSelect('Filter by type', types, state.transactionType);
-    type.addEventListener('change', () => { state.transactionType = type.value; state.transactionPage = 1; loadTransactions().catch((error) => showPageError(error, loadCurrentPage)); });
+    type.addEventListener('change', () => { state.transactionType = type.value; state.transactionPage = 1; queueTransactionReload(); });
     const spacer = el('span', 'toolbar-spacer');
     const importLabel = el('label', 'button button-quiet button-small csv-label', 'Import CSV');
     const fileInput = el('input'); fileInput.type = 'file'; fileInput.accept = '.csv,text/csv'; fileInput.setAttribute('aria-label', 'Choose CSV file to import');
@@ -502,9 +549,7 @@
       toast('Validating and importing CSV…', 'success');
       const result = await api('/api/transactions/import', { method: 'POST', body: form });
       state.importFeedback = { ...result, fileName: file.name };
-      await refreshMeta();
-      await loadCurrentPage();
-      toast(`${safeNumber(result.imported)} ${safeNumber(result.imported) === 1 ? 'transaction imported' : 'transactions imported'}.`, 'success');
+      await refreshAfterMutation(`${safeNumber(result.imported)} ${safeNumber(result.imported) === 1 ? 'transaction imported' : 'transactions imported'}.`);
     } catch (error) { toast(readableError(error), 'error'); }
   }
   function renderImportFeedback(result) {
@@ -608,8 +653,9 @@
     } catch (error) { toast(readableError(error), 'error'); }
   }
 
-  async function loadBudgets() {
+  async function loadBudgets(requestId) {
     const data = await api(`/api/budgets?${getPeriodQuery()}`);
+    if (requestId !== pageRequestGeneration || state.page !== 'budgets') return false;
     const root = el('div', 'page-section');
     const toolbar = el('div', 'toolbar');
     toolbar.append(el('span', 'page-statline', `Budget limits for ${fmtPeriod(state.period)} are compared with recorded expenses.`));
@@ -623,7 +669,9 @@
       budgets.forEach((budget) => grid.append(renderBudgetCard(budget)));
       root.append(grid);
     }
+    if (requestId !== pageRequestGeneration || state.page !== 'budgets') return false;
     setReady(root);
+    return true;
   }
   function renderBudgetCard(budget) {
     const card = el('article', 'budget-card');
@@ -645,9 +693,9 @@
   function openBudgetDialog(budget = null) {
     const editing = Boolean(budget);
     const form = el('form', 'form-grid');
-    const period = el('input', 'form-field'); period.type = 'month'; period.required = true; period.value = budget?.period || state.period;
+    const period = el('input', 'form-field'); period.type = 'month'; period.required = true; period.value = budget?.period || state.period; period.disabled = editing;
     const choices = [{ label: 'Overall', value: 'Overall' }, ...(state.meta?.categories || []).map((value) => ({ label: value, value }))];
-    const category = makeSelect('Budget category', choices, budget?.category || 'Overall', 'form-field');
+    const category = makeSelect('Budget category', choices, budget?.category || 'Overall', 'form-field'); category.disabled = editing;
     const limit = el('input', 'form-field'); limit.type = 'number'; limit.min = '0.01'; limit.step = '0.01'; limit.inputMode = 'decimal'; limit.required = true; limit.placeholder = '0.00'; limit.value = budget ? String(Number(budget.limit)) : '';
     const error = el('div', 'form-error'); error.setAttribute('role', 'alert');
     const actions = el('div', 'dialog-actions');
@@ -680,11 +728,12 @@
     } catch (error) { toast(readableError(error), 'error'); }
   }
 
-  async function loadInsights() {
+  async function loadInsights(requestId) {
     const results = await Promise.allSettled([
       api(`/api/analysis/anomalies?${getPeriodQuery()}`),
       api(`/api/analysis/forecast?${getPeriodQuery()}`)
     ]);
+    if (requestId !== pageRequestGeneration || state.page !== 'insights') return false;
     const root = el('div', 'page-section');
     const grid = el('div', 'insight-layout');
     const anomaliesPanel = panel('Unusual transactions', 'Candidates flagged from recorded transactions');
@@ -696,7 +745,9 @@
     grid.append(anomaliesPanel.section, forecastPanel.section); root.append(grid);
     const note = el('div', 'assistant-context'); note.append(el('span', 'local-dot'), document.createTextNode('Analysis uses only stored transaction data. Estimates and flags may be imperfect.'));
     root.append(note);
+    if (requestId !== pageRequestGeneration || state.page !== 'insights') return false;
     setReady(root);
+    return true;
   }
   function renderAnomalies(result) {
     const wrap = el('div');
@@ -770,17 +821,22 @@
       event.preventDefault();
       const query = input.value.trim(); if (!query) return;
       state.conversation.push({ role: 'user', query });
-      state.conversation.push({ role: 'pending' });
+      const requestId = ++assistantRequestId;
+      state.conversation.push({ role: 'pending', requestId });
       renderAssistant();
       const current = $('.question-input'); if (current) current.focus();
       try {
         const result = await api('/api/agent/query', { method: 'POST', body: { query, period: state.period } });
-        state.conversation[state.conversation.length - 1] = { role: 'assistant', result };
+        const pendingIndex = state.conversation.findIndex((item) => item.role === 'pending' && item.requestId === requestId);
+        if (pendingIndex >= 0) state.conversation[pendingIndex] = { role: 'assistant', result };
       } catch (error) {
-        state.conversation[state.conversation.length - 1] = { role: 'error', answer: readableError(error) };
+        const pendingIndex = state.conversation.findIndex((item) => item.role === 'pending' && item.requestId === requestId);
+        if (pendingIndex >= 0) state.conversation[pendingIndex] = { role: 'error', answer: readableError(error) };
       }
-      renderAssistant();
-      const newInput = $('.question-input'); if (newInput) newInput.focus();
+      if (state.page === 'assistant') {
+        renderAssistant();
+        const newInput = $('.question-input'); if (newInput) newInput.focus();
+      }
     });
     chat.append(composer);
     const side = el('aside', 'panel');

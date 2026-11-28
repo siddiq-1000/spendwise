@@ -14,6 +14,8 @@ def database_url() -> str:
         # Accept the common libpq spelling as a convenience for SQLAlchemy 2.
         if configured.startswith("postgres://"):
             configured = "postgresql+psycopg://" + configured[len("postgres://") :]
+        if configured.startswith("mysql://"):
+            configured = "mysql+pymysql://" + configured[len("mysql://") :]
         return configured
     return f"sqlite:///{DEFAULT_DATABASE_PATH.as_posix()}"
 

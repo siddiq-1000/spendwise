@@ -31,13 +31,14 @@ def list_budgets(session: Db, period: str | None = None):
 
 @router.post("")
 def upsert_budget(payload: BudgetInput, session: Db):
-    row = session.scalar(select(Budget).where(Budget.period == payload.period, Budget.category == payload.category))
+    row = session.scalar(select(Budget).where(Budget.period == payload.period, Budget.category == payload.category).execution_options(include_deleted=True))
     if row is None:
         row = Budget(period=payload.period, category=payload.category, limit_paise=amount_to_paise(payload.limit), is_demo=False)
         session.add(row)
     else:
         row.limit_paise = amount_to_paise(payload.limit)
         row.is_demo = False
+        row.is_deleted = False
     session.commit()
     return next(item for item in budget_status(session, payload.period) if item["id"] == row.id)
 
@@ -47,6 +48,6 @@ def delete_budget(budget_id: int, session: Db):
     row = session.get(Budget, budget_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Budget not found")
-    session.delete(row)
+    row.is_deleted = True
     session.commit()
     return {"ok": True}

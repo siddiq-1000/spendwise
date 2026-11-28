@@ -4,37 +4,35 @@ import re
 
 from app.agent.state import AgentState, ToolCall
 from app.agent.understand import MONTHS, shift_period
+from app.schemas import normalize_period
 
 
 def _explicit_comparison_periods(query: str, default_year: int) -> tuple[str, str] | None:
-    iso = re.findall(r"\b(\d{4})-(0[1-9]|1[0-2])\b", query)
-    if len(iso) >= 2:
-        pair = (f"{int(iso[0][0]):04d}-{int(iso[0][1]):02d}", f"{int(iso[1][0]):04d}-{int(iso[1][1]):02d}")
-    else:
-        month_pattern = "|".join(sorted(MONTHS, key=len, reverse=True))
-        matches = list(re.finditer(rf"\b({month_pattern})\.?\s*(\d{{4}})?\b", query.casefold()))
-        if len(matches) < 2:
-            return None
-        first, second = matches[:2]
-        first_month, second_month = MONTHS[first.group(1).rstrip(".")], MONTHS[second.group(1).rstrip(".")]
-        first_year = int(first.group(2)) if first.group(2) else None
-        second_year = int(second.group(2)) if second.group(2) else None
-        if first_year is None and second_year is None:
-            first_year, second_year = default_year, default_year
-        elif first_year is None:
-            first_year = second_year
-        elif second_year is None:
-            second_year = first_year
-        assert first_year is not None and second_year is not None
-        # A Dec-to-Jan comparison without a year on one side crosses a year boundary.
-        if first_month == 12 and second_month == 1 and first.group(2) is None:
-            first_year -= 1
-        elif first_month == 1 and second_month == 12 and second.group(2) is None:
-            second_year -= 1
-        pair = (f"{first_year:04d}-{first_month:02d}", f"{second_year:04d}-{second_month:02d}")
+    month_pattern = "|".join(sorted(MONTHS, key=len, reverse=True))
+    pattern = rf"\b(?:(\d{{4}})-(\d{{1,2}})|(\d{{4}})\s+({month_pattern})|({month_pattern})\.?\s*(\d{{4}})?)\b"
+    matches = list(re.finditer(pattern, query.casefold()))
+    if len(matches) > 2:
+        raise ValueError("I can compare two calendar months at a time. Which two months should I use?")
+    if len(matches) < 2:
+        return None
+    periods = []
+    months = []
+    for match in matches:
+        if match.group(1):
+            year, month = int(match.group(1)), int(match.group(2))
+        else:
+            year_text = match.group(3) or match.group(6)
+            year = int(year_text) if year_text else None
+            month = MONTHS[match.group(4) or match.group(5)]
+        months.append(month)
+        periods.append([year, month])
+    if set(months) == {1, 12} and any(period[0] is None for period in periods):
+        raise ValueError("Please name both years for a December/January comparison so I don't assume the wrong year boundary.")
+    supplied_year = next((period[0] for period in periods if period[0] is not None), default_year)
+    pair = tuple(normalize_period(f"{year if year is not None else supplied_year:04d}-{month:02d}") for year, month in periods)
     if re.search(r"\bfrom\b.*\bto\b", query.casefold()):
         pair = (pair[1], pair[0])
-    return pair
+    return pair  # type: ignore[return-value]
 
 
 def plan(state: AgentState) -> AgentState:
@@ -47,22 +45,32 @@ def plan(state: AgentState) -> AgentState:
     elif state.intent == "category_spending":
         state.tool_calls = [ToolCall("analyze_category_spending", {"period": period})]
     elif state.intent == "month_comparison":
-        explicit_pair = _explicit_comparison_periods(text, int(state.requested_period[:4]))
-        if explicit_pair:
-            current_period, previous_period = explicit_pair
-        elif re.search(r"\b(last|previous|prior)\s+month\b", text):
-            current_period = state.requested_period
-            previous_period = shift_period(current_period, -1)
-        else:
-            current_period = period
-            previous_period = shift_period(current_period, -1)
+        try:
+            explicit_pair = _explicit_comparison_periods(text, int(state.requested_period[:4]))
+            if explicit_pair:
+                current_period, previous_period = explicit_pair
+            else:
+                current_period = state.requested_period if re.search(r"\b(last|previous|prior)\s+month\b", text) else period
+                previous_period = normalize_period(shift_period(current_period, -1))
+        except ValueError as exc:
+            state.clarification = str(exc)
+            return state
         state.tool_calls = [ToolCall("compare_months", {"current_period": current_period, "previous_period": previous_period, "category": state.category})]
     elif state.intent == "budget_status":
         state.tool_calls = [ToolCall("check_budget_status", {"period": period, "category": state.category})]
     elif state.intent == "anomalies":
         state.tool_calls = [ToolCall("detect_unusual_transactions", {"period": period})]
     elif state.intent == "forecast":
-        reference = state.requested_period if "next month" in text else period
+        has_explicit_month = bool(re.search(r"\b\d{4}-\d{1,2}\b|\b(?:" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\b", text))
+        try:
+            if has_explicit_month or re.search(r"\b(?:this|current|present|last|previous|prior)\s+month\b", text):
+                reference = shift_period(period, -1)
+            else:
+                reference = state.requested_period
+            shift_period(reference, 1)
+        except ValueError:
+            state.clarification = "I can't forecast beyond December 9999. Please choose a supported reference month with a following calendar month."
+            return state
         state.tool_calls = [ToolCall("forecast_monthly_spending", {"reference_period": reference})]
     elif state.intent == "saving_suggestions":
         state.tool_calls = [ToolCall("generate_saving_recommendations", {"period": period})]

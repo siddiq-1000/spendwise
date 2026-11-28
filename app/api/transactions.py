@@ -102,13 +102,13 @@ def update_transaction(transaction_id: int, payload: TransactionInput, session: 
 
 @router.delete("/transactions/{transaction_id}")
 def delete_transaction(transaction_id: int, session: Db):
-    session.delete(_transaction_or_404(session, transaction_id))
+    _transaction_or_404(session, transaction_id).is_deleted = True
     session.commit()
     return {"ok": True}
 
 
 @router.post("/categorize")
-def categorize(body: dict):
+def categorize(body: dict, session: Db):
     description = body.get("description") if isinstance(body, dict) else None
     if not isinstance(description, str) or not description.strip() or len(description) > 1000:
         raise HTTPException(status_code=422, detail="description must be a non-empty string of at most 1000 characters")
@@ -128,8 +128,11 @@ async def import_transactions(file: UploadFile = File(...), session: Session = D
 
 @router.post("/demo/reset")
 def reset_demo(body: ConfirmInput, session: Db):
-    session.query(Transaction).filter(Transaction.is_demo.is_(True)).delete(synchronize_session=False)
-    session.query(Budget).filter(Budget.is_demo.is_(True)).delete(synchronize_session=False)
+    for row in session.scalars(select(Transaction).where(Transaction.is_demo.is_(True))):
+        row.is_deleted = True
+    for row in session.scalars(select(Budget).where(Budget.is_demo.is_(True))):
+        row.is_deleted = True
+    session.flush()
     seed_demo_data(session)
     session.commit()
     count = int(session.scalar(select(func.count(Transaction.id)).where(Transaction.is_demo.is_(True))) or 0)
@@ -138,7 +141,11 @@ def reset_demo(body: ConfirmInput, session: Db):
 
 @router.delete("/demo")
 def clear_demo(body: ConfirmInput, session: Db):
-    deleted_transactions = int(session.query(Transaction).filter(Transaction.is_demo.is_(True)).delete(synchronize_session=False))
-    deleted_budgets = int(session.query(Budget).filter(Budget.is_demo.is_(True)).delete(synchronize_session=False))
+    rows = list(session.scalars(select(Transaction).where(Transaction.is_demo.is_(True))))
+    deleted_transactions = len(rows)
+    for row in rows:
+        row.is_deleted = True
+    for row in session.scalars(select(Budget).where(Budget.is_demo.is_(True))):
+        row.is_deleted = True
     session.commit()
     return {"ok": True, "deleted": deleted_transactions}

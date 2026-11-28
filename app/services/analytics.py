@@ -62,7 +62,8 @@ def budget_status(session: Session, period: str) -> list[dict[str, Any]]:
 
 
 def monthly_summary(session: Session, period: str, category: str | None = None) -> dict[str, Any]:
-    return {"period": period, "category": category, "expenses": rupees(expense_total(session, period, category)), "income": rupees(income_total(session, period))}
+    expenses_scope = "selected_category_in_period" if category and category != "Overall" else "all_categories_in_period"
+    return {"period": period, "category": category, "expenses": rupees(expense_total(session, period, category)), "expenses_scope": expenses_scope, "income": rupees(income_total(session, period)), "income_scope": "all_categories_in_period"}
 
 
 def category_spending(session: Session, period: str) -> list[dict[str, Any]]:
@@ -122,7 +123,7 @@ def dashboard(session: Session, period: str) -> dict[str, Any]:
 
 
 def serialize_transaction(row: Transaction) -> dict[str, Any]:
-    return {"id": row.id, "description": row.description, "amount": rupees(row.amount_paise), "transaction_type": row.transaction_type, "category": row.category, "transaction_date": row.transaction_date.isoformat(), "merchant": row.merchant, "notes": row.notes, "category_source": row.category_source, "is_demo": row.is_demo}
+    return {"id": row.id, "sync_id": row.sync_id, "revision": row.revision, "is_deleted": row.is_deleted, "description": row.description, "amount": rupees(row.amount_paise), "amount_paise": row.amount_paise, "transaction_type": row.transaction_type, "category": row.category, "transaction_date": row.transaction_date.isoformat(), "merchant": row.merchant, "notes": row.notes, "category_source": row.category_source, "is_demo": row.is_demo}
 
 
 def anomalies(session: Session, period: str) -> dict[str, Any]:
@@ -133,7 +134,8 @@ def anomalies(session: Session, period: str) -> dict[str, Any]:
     if enough_data:
         from sklearn.ensemble import IsolationForest
         features = np.array([[np.log1p(row.amount_paise / 100)] for row in all_expenses], dtype=float)
-        labels = IsolationForest(n_estimators=100, contamination=0.08, random_state=17).fit_predict(features)
+        # sklearn accepts float contamination; the installed third-party stub infers str only.
+        labels = IsolationForest(n_estimators=100, contamination=0.08, random_state=17).fit_predict(features)  # pyright: ignore[reportArgumentType]
         forest_labels = {row.id: int(label) for row, label in zip(all_expenses, labels)}
     by_category: dict[str, list[int]] = defaultdict(list)
     for row in all_expenses:
@@ -165,7 +167,10 @@ def anomalies(session: Session, period: str) -> dict[str, Any]:
 
 
 def forecast(session: Session, reference_period: str) -> dict[str, Any]:
-    target_period = shift_period(reference_period, 1)
+    try:
+        target_period = shift_period(reference_period, 1)
+    except ValueError as exc:
+        raise ValueError("Forecast target month exceeds the supported calendar year 9999") from exc
     current_month_start = period_bounds(date.today().strftime("%Y-%m"))[0]
     target_month_start = period_bounds(target_period)[0]
     cutoff = min(current_month_start, target_month_start)

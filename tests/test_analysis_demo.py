@@ -67,7 +67,7 @@ def test_demo_seed_clear_restart_and_reset_preserve_user_records(make_client, tm
     assert meta["demo_count"] > 0 and meta["total_count"] == meta["demo_count"]
     assert client.get("/api/health").json() == {"status": "ok", "agent": "deterministic-tool-agent", "database": "sqlite"}
     manifest = client.get("/manus-routes.json").json()
-    assert [route["path"] for route in manifest["routes"]] == ["/", "/transactions", "/budgets", "/assistant", "/insights"]
+    assert [route["path"] for route in manifest["routes"]] == ["/", "/overview", "/transactions", "/budgets", "/assistant", "/insights", "/account"]
     sample = client.get("/static/sample.csv")
     assert sample.status_code == 200 and sample.headers["content-type"].startswith("text/csv")
     sample_dates = [line.split(",")[2] for line in sample.text.strip().splitlines()[1:]]

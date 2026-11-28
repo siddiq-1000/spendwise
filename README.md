@@ -1,92 +1,80 @@
 # Spendwise — Smart Expense Management Agent
 
-A Python-first expense application for **BTAM531 Artificial Intelligence, CIA-3**. It combines a responsive dashboard with an explainable, tool-using agent that answers supported natural-language financial questions using stored transactions—not fabricated numbers.
+A landing-first, mobile-installable expense workspace with an explainable tool-using analysis agent. The new interface combines construction-operations information hierarchy with Nothing-inspired monochrome, licensed Doto dotted headings, restrained red controls, real shadcn components, Motion and Bklit charts. It does not copy Nothing branding or proprietary fonts. The exact supplied Dribbble image was unavailable, so this is an interpretation rather than a pixel-matched reproduction.
 
-## What it does
+Spendwise records expenses and income, suggests categories, imports CSVs, manages monthly budgets, and explains monthly totals, comparisons, unusual transactions and forecasts using stored data. It never connects to banks, collects bank credentials or transfers money. The agent is deterministic and tool-based, not a general-purpose generative model. Financial prompts are informational and forecasts are estimates.
 
-Record expenses/income, correct suggested categories, import CSVs, set monthly overall/category budgets, compare spending, inspect unusual transactions, estimate next-month spending, and ask the agent questions. Answers include the resolved intent, selected tools, verification status, and warnings. The core demo needs no paid model API, bank connection, or internet connection after installing dependencies.
+## Account privacy and entry flow
 
-The interface's clean operations-board treatment is adapted from the user-selected [construction-management dashboard reference](https://dribbble.com/shots/27929051-Construction-Management-App-UI-UX): navy navigation, bright workspace panels, blue chart marks, and orange progress/status accents. Spendwise retains its real finance features; construction workflows are not represented as app functionality. See `docs/design-reference.md`.
+Opening `/` shows the public welcome page with illustrative figures only. Real Manus OAuth sign-in leads to `/overview`; Transactions, Budgets, Insights, Assistant and Account are private workspaces. Each API independently authenticates its session and scopes data to the server-derived account. There is no fake development account or production authentication bypass.
 
-**This is a single-user local demonstration, not a production financial service.** It has no login or user-isolation layer. Do not expose it publicly with real financial data. Use synthetic data in shared Preview or screenshots. Suggestions are informational; forecasts are estimates, not financial guarantees.
+Private requests carry the UI's expected account as a comparison-only guard. A stale tab cannot replay an A queue into a B session after another tab switches accounts. Signing out stops private rendering and sync; offline sign-out remains locally locked across reloads until the server cookie can be cleared online, subject to normal browser-storage restrictions.
 
-## Quick start
+Legacy unowned SQLite rows remain unchanged and unclaimed in their old tables. Signing in does not assign them to the first user. New account tables are additive. Normal startup and first login create no demo data; synthetic examples require an explicit account-only action. Resetting examples is separate from restoring a personal backup.
 
-Python 3.12 is recommended. From the project root:
+## Development setup
+
+Use Python 3.12, Node 22.23.4 and the pinned pnpm 11.25.0 package manager. From the repository root:
 
 ```bash
-python -m venv .venv
-# Linux/macOS
+python3 -m venv .venv
 source .venv/bin/activate
-# Windows PowerShell instead:
-# .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+corepack enable
+corepack prepare pnpm@11.25.0 --activate
+cd web
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
 python run.py
 ```
 
-Open `http://localhost:3000`. Alternatively:
+FastAPI serves the built React frontend and API on port 3000. In Manus, the declared development command is managed by the platform; do not start a competing listener. After frontend edits, run `pnpm --dir web build` and reload. The root route is always the welcome screen. The manifest, service worker, hashed assets and icons are served by FastAPI.
+
+The platform supplies `MANUS_PROJECT_ID`, `MANUS_OAUTH_PORTAL_URL`, `MANUS_OAUTH_API_URL` and `MANUS_JWT_SECRET`. Do not embed the signing secret or OAuth access tokens in the frontend. Outside Manus, an appropriately configured real provider integration is required; the app deliberately keeps private APIs logged out when identity cannot be verified. Plain local HTTP is not a replacement for the real HTTPS OAuth callback. Tests inject a test-only principal in isolated temporary databases, never in application runtime.
+
+`DATABASE_URL` selects durable server storage. Without it, the workspace falls back to `data/database.sqlite` for staged development; a published container's SQLite filesystem is temporary. Enabling the Manus-managed database requires a separate approval because it is one-way and development and publication share its data. Do not describe the staged SQLite setup as durable cross-device production storage. No publication or native-store release is implied by a build or checkpoint.
+
+## Phone installation and offline behavior
+
+The mobile delivery is an installable web app (PWA), not an APK or iOS binary. On a supported HTTPS origin, use the app's Install control or the browser's install menu. On iPhone/iPad Safari, use Share → Add to Home Screen. Browser and embedded-frame restrictions can affect installation; use the app's standalone page where necessary.
+
+After a verified account has loaded, the device stores that account's snapshot and pending edits in its own IndexedDB partition. Record/budget edits can be saved offline with visible pending status. On reconnect, operations are retried using stable IDs, expected revisions and account-scoped receipts; conflicting changes are surfaced, not silently overwritten. The service worker caches the public app shell/assets only, never authenticated API responses. Server analysis needs a connection; cached or unavailable states must not be mistaken for fresh analysis.
+
+Offline access requires explicit continuation with a previously cached account on that device. Browser storage is not encrypted and is not a substitute for a device lock. Anyone who can use the browser profile may access its offline financial records. Avoid shared devices, sign out when finished, and keep a downloaded backup: browser clearing or storage eviction can remove local data, including unsynced edits.
+
+## Backup, restore, and recovery
+
+Account & Data exports a versioned, account-bound plaintext JSON backup with a SHA-256 integrity checksum. It contains private financial records, not login secrets. Store it securely. A checksum detects accidental changes; it is not encryption or an authenticity signature.
+
+Restore is online-only and blocked while this device has pending edits. Uploading a file first validates and previews counts without replacing financial records. The user must explicitly confirm replacement. A preview expires in ten minutes and is rejected if the account changed meanwhile. Confirmation saves a private pre-restore recovery snapshot and replaces records in one transaction; failures leave the original state intact. Recovery snapshots use the same preview-and-confirm flow. Backups from another account are rejected. Other offline devices may subsequently report conflicts against the advanced revisions.
+
+The durable local queue is re-read before confirmation. Edits saved in another tab during replacement remain pending rather than being erased, and a delayed response cannot replace a newer accepted snapshot. Export waits for known local pending edits to resolve because it downloads the server snapshot, not device-only work. The backup upload limit is 12 MiB.
+
+See [privacy, sync and recovery](docs/privacy-sync-recovery.md) and the [API contract](docs/api-contract.md) for exact semantics and limits.
+
+## CSV and agent use
+
+CSV uploads are online and account-scoped. Required columns are `description`, `amount`, `transaction_date`; optional columns are `transaction_type` (default expense) and `category` (blank requests a suggestion). Files must be UTF-8 and at most 1 MiB / 5,000 data rows. Amounts are positive INR values with at most two decimal places; dates are valid non-future ISO dates on or after 1900-01-01. Valid rows import with row-specific errors for invalid rows. Re-importing the same file intentionally creates additional records; do not retry an uncertain CSV upload without checking the ledger.
+
+The assistant supports monthly totals, category spending, two-month comparisons, budgets, anomaly review, saving prompts and next-month forecasts. Try “How much did I spend this month?”, “Compare October 2025 with September 2025”, or “Predict my expenses for next month”. Unsupported day/range queries ask for a supported calendar month rather than silently choosing one. Category-specific summary results explicitly label that their income total still covers all categories.
+
+## Source structure and checks
+
+`app/` contains FastAPI routes, identity/session validation, SQLAlchemy models, the deterministic agent, financial tools and recovery/sync logic. `web/` contains React/Vite, shadcn/Bklit components, Motion styling, IndexedDB/outbox and the PWA shell. `tests/` uses temporary test-owned databases. `docs/` contains implementation notes and the original college-assignment report; older screenshots and report pages describe version 1 and are not evidence of the new UI.
 
 ```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 3000
+.venv/bin/pytest -q
+pyright
+.venv/bin/python -m compileall -q app run.py
+pnpm --dir web typecheck
+pnpm --dir web test
+pnpm --dir web build
+git diff --check
 ```
 
-To use another port, set the `PORT` environment variable before `python run.py`. SQLite files are created in the local `data/` directory. `DATABASE_URL` can be configured; `.env.example` shows the default. For the Uvicorn command use `--env-file .env` if you copy that example to `.env`.
+No browser screenshots or device-install claims are inferred from these checks. Actual OAuth behavior is implemented to the platform contract; contract unit tests do not prove every browser's third-party-cookie behavior. Container builds install and compile the frontend separately, then serve it with the Python backend.
 
-The first database initialization loads synthetic demo transactions and budgets. Demo records are explicitly labelled; the interface offers clear/reset actions. Clearing demo data should not make it reappear at the next startup. Reset restores only synthetic data and preserves user-entered records.
+## Assignment and repository handoff
 
-## Using the application
-
-Use **Dashboard** for an overview, **Transactions** to add/edit/filter/import records, **Budgets** to manage monthly limits, **AI Assistant** to ask supported questions, and **Insights** for anomaly/forecast results. The selected month controls the period of analysis; relative phrases in an assistant question are interpreted within the supported period rules.
-
-Suggested demonstration questions:
-
-```text
-How much did I spend this month?
-Which category consumes most of my money?
-Compare my spending with last month.
-Why has food spending increased?
-Am I within my budget?
-Find unusual transactions.
-Predict my expenses for next month.
-Suggest ways to save money.
-```
-
-Try a query, expand the trace, and show how the agent selects tools, reads stored records, and verifies their results. Unsupported/ambiguous queries should produce a capability hint or clarification rather than an invented answer.
-
-## CSV import
-
-Download the sample from the Transactions page or use `app/static/sample.csv`. The accepted columns are:
-
-```csv
-description,amount,transaction_date,transaction_type,category
-Lunch,150.00,2026-11-20,expense,Food
-```
-
-`description`, `amount`, and `transaction_date` are required. Type defaults to `expense`; blank category uses a keyword suggestion. Dates use ISO `YYYY-MM-DD`; INR amounts must be positive with at most two decimal places. Valid rows are imported; invalid rows are listed by row number. Do not re-import the same file unless you intend to add its records again. CSV upload limits are documented in `docs/api-contract.md`.
-
-## Architecture and agent design
-
-FastAPI serves the API and local Jinja/CSS/JavaScript interface. SQLAlchemy stores transactions, budgets, and agent-run metadata in SQLite. Monetary calculations use integer paise internally. An explicit workflow state machine performs **understand → plan → execute → verify → respond**. Tool functions query real stored data and return structured results. The interpreter is deterministic, not a generative LLM, and supports a defined vocabulary. It is transparent, inexpensive, and straightforward to explain in a viva; broad conversational understanding is a limitation.
-
-Forecasts use complete historical months, not a silently extrapolated incomplete current month. Anomalies are candidates for user inspection—not proof of fraud. No tool makes a bank transfer or mutates transactions through a chat instruction.
-
-Read [architecture](docs/architecture.md), [API contract](docs/api-contract.md), and the [viva guide](docs/viva-guide.md) for more detail. Implementation-specific methods and test evidence are recorded in the report and test documentation.
-
-## Tests
-
-```bash
-python -m pytest -q
-python -m compileall -q app run.py
-```
-
-The tests use isolated temporary data so they must not change the local demo database. The final delivered test results are in `docs/test-results.md`.
-
-## Submission files
-
-The repository contains Python source, `requirements.txt`, local run instructions, architecture/API documentation, an agent-workflow/viva explanation, tests, a project report, and working-application screenshots. The assignment brief also requires an **accessible GitHub repository link**. A managed project checkpoint is not a GitHub link. Connect the project to your GitHub account using Manus's repository connection flow, then ensure your assessor can access the resulting repository. Do not submit a made-up or inaccessible link.
-
-If manually uploading the downloaded source to GitHub, include source/tests/docs and exclude `.venv`, `.env`, caches, and local database files. Populate your own name, register number, department, and repository URL in the report before submission. Assignment deadline in the supplied brief: **7 December 2026**.
-
-## Deployment limitation
-
-The Dockerfile is a reproducible application build, not a persistence or security solution. A container's local SQLite data can be ephemeral. For local Docker use, mount `/app/data` to durable storage. Before any public/real-data deployment, add authentication, per-user authorization, a durable database, backups, and proper secret management. This first version is intentionally intended for a local, single-user college demonstration.
+The original project supports the BTAM531 CIA-3 assignment (deadline in the supplied brief: 7 December 2026). The report/viva material explains the understand → plan → execute → verify → respond agent design. Update personal academic details and the report's UI/version descriptions before submission. A Manus checkpoint is not an accessible GitHub repository link: the authorized GitHub connection/transfer remains separate. Never commit `.env`, signing keys, local databases, exported backups or private recovery copies. This upgrade is not published automatically.

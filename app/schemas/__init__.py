@@ -48,7 +48,7 @@ def amount_to_paise(value: Decimal | int | float | str) -> int:
 
 
 class TransactionInput(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     description: str = Field(min_length=1, max_length=240)
     amount: Decimal
@@ -91,6 +91,8 @@ class TransactionInput(BaseModel):
     @field_validator("transaction_date")
     @classmethod
     def not_future(cls, value: date) -> date:
+        if value.year < 1900:
+            raise ValueError("Transaction date must be on or after 1900-01-01")
         if value > date.today():
             raise ValueError("Transaction date cannot be in the future")
         return value
@@ -104,7 +106,7 @@ class TransactionInput(BaseModel):
 
 
 class BudgetInput(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     period: str
     category: str
     limit: Decimal

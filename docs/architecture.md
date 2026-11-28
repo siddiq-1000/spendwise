@@ -1,235 +1,51 @@
-# Smart Expense Management Agent
-## Architecture and implementation plan
+# Spendwise 2 architecture
 
-**Course:** BTAM531 – Artificial Intelligence  
-**Assessment:** CIA-3 practical/software development assignment  
-**Deadline in brief:** 7 December 2026  
-**Project:** A local-first, Python-based expense dashboard with an explainable tool-using AI agent.
+Spendwise is a React/TypeScript installable web app served by a Python FastAPI application. The public root is a privacy-safe landing page; real account sign-in opens Overview. The original college-assignment agent remains a deterministic tool-using workflow, now operating inside an authenticated account scope. The current product plan is in `../plan.md`, and the exact API surface is in `api-contract.md`.
 
-## 1. Project objective
+## Application layers
 
-Build a functional application that helps a user record expenses, understand spending, monitor monthly budgets, find unusual transactions, estimate upcoming spending, and receive practical saving suggestions. The application must demonstrate an actual goal-directed agent: it interprets a request, selects and runs analysis tools on the stored records, checks the results, and explains its answer with supporting figures.
+The browser shell uses Vite, Tailwind 4, real shadcn components, Motion and Bklit charts. Doto is the licensed dot-display typeface; financial values use conventional legible numerals. The visual system interprets the supplied construction-operations dashboard structure using Nothing-inspired warm monochrome, original line/glyph motifs and restrained signal red. Blue/orange carry meaningful series/status distinctions. It is not an exact reproduction of the unavailable Dribbble screenshot or proprietary Nothing branding.
 
-The project prioritizes a dependable live demo, transparent reasoning, and ease of explanation in the viva over a large production stack. It will not connect to banks, move money, or present recommendations as guaranteed financial advice.
+FastAPI serves page routes, manifest, service worker, icons and hashed assets from `web/dist`, plus JSON APIs. The container has a Node frontend build stage and Python runtime stage; production does not depend on a Vite dev server. Source modules remain separated by feature. The legacy Jinja/vanilla files are retained for source history, but are not the active page entry point.
 
-## 2. Proposed architecture
+The browser stores account-partitioned IndexedDB snapshots/outboxes. The service worker caches the public shell and static resources, never authenticated API or OAuth responses. Offline record and budget changes remain durable on that device until a verified same-account sync accepts them. Offline access is local-device access, not a substitute for server authentication; browser storage is not encrypted and can be cleared/evicted. Server-only analysis is unavailable or explicitly cached/stale when disconnected.
 
-```text
-┌────────────────────────────────────────────┐
-│ Browser UI                                 │
-│ Dashboard · Transactions · Budgets · Agent │
-│ HTML templates · CSS · lightweight JS      │
-└──────────────────────┬─────────────────────┘
-                       │ HTTP / JSON
-┌──────────────────────▼─────────────────────┐
-│ FastAPI application                        │
-│ Page routes · validated API · error handling│
-├────────────────────────────────────────────┤
-│ AI-agent workflow                          │
-│ Understand → Plan → Select tools → Execute │
-│ → Verify data → Explain answer             │
-├────────────────────────────────────────────┤
-│ Financial analysis tools                   │
-│ Totals · categories · budgets · anomalies  │
-│ forecast · comparison · saving suggestions │
-├────────────────────────────────────────────┤
-│ SQLAlchemy data-access layer               │
-└──────────────────────┬─────────────────────┘
-                       │
-                 SQLite database
-```
+## Identity and authorization
 
-### Key design choices
+Manus OAuth is the actual provider. Login state uses a browser-bound signed nonce cookie plus a one-use expiring server nonce. The callback exchanges the authorization code server-side, resolves the provider subject and sets `webdev_app_session`. Every private request validates HS256, expiry, `appId` and `openId`, including sessions injected by Preview or the non-public published gateway. Gateway first-time accounts are resolved using GetUserInfoWithJwt, not invented from a cookie name.
 
-- **Backend:** Python 3.12 and FastAPI. FastAPI serves both the JSON API and the web interface, keeping local setup to one application process.
-- **UI:** Jinja templates, responsive CSS, and small vanilla-JavaScript modules. This avoids an unnecessary separate frontend build and makes the project easier to run and explain.
-- **Database:** SQLite through SQLAlchemy, appropriate for a single-user college demonstration. The database path is configurable so another database can be used later.
-- **Agent (delivered):** A typed Python state machine, without LangGraph or a remote LLM. A deterministic natural-language intent/entity parser selects registered read-only tools; tools query/analyze SQLite records. The answer shows the tools used, figures, verification status, and warnings.
-- **Analysis (delivered):** NumPy and scikit-learn for the implemented statistical aggregation, IsolationForest candidate screening, robust evidence checks, and calendar-aware linear regression. Labeled fallbacks/data-sufficiency warnings are used where history is limited; estimates are not presented as facts.
-- **Currency:** INR (₹) in the demo, stored as integer paise to avoid floating-point money errors. Currency formatting is centralized.
-- **Model/API costs:** The core demo is offline and has no required external model key. It can later accept an optional LLM provider, but the project should remain functional without one.
+The stable account ID is derived server-side from project and subject. A request dependency creates an owner-scoped SQLAlchemy session. A shared query hook adds owner predicates to all owned ORM reads, including aggregates, agent tools, imports, sync and recovery. Tombstone filtering hides deleted financial rows unless an internal sync/restore read explicitly includes them. A write hook stamps account IDs, advances revisions/data versions and rejects cross-account writes or hard financial deletion. HTTP APIs never accept an owner selector.
 
-### User-selected visual reference
+Session cookies are HttpOnly/Secure/SameSite=None for HTTPS embedded Preview. Browser third-party-cookie policies can still block them. Mutation APIs require a custom verification header and do not grant credentialed cross-origin CORS permission. Private API responses are no-store. Platform analytics injection is disabled; this does not imply all platform/CDN logs cease.
 
-The interface was restyled from the original dark treatment toward a clean operations dashboard inspired by the supplied [Construction Management App UI/UX reference](https://dribbble.com/shots/27929051-Construction-Management-App-UI-UX). The adapted financial workspace uses a light canvas, deep navy navigation, blue charts, and warm orange progress/status accents. The reference page described progress charts, schedules, and project insights, but its embedded screenshot did not render in the available browser. This is an adaptation of its described visual language, not a pixel-identical recreation. See `design-reference.md`.
+## Persistence and migration
 
-## 3. Agent behavior and workflow
+New account-owned tables are separate from the legacy unowned schema. `account_transactions` and `account_budgets` contain stable sync UUIDs, increasing revisions, tombstones and integer-paise money. Budget uniqueness is account/month/category. `account_agent_runs` stores account-scoped tool/answer summaries. Receipt, preview and recovery tables support retry safety and restore. `accounts` holds the current financial data version; `oauth_nonces` holds one-use sign-in state hashes. An additive schema marker records the private-table setup.
 
-The assistant is a tool-using financial analysis agent, not a free-form chatbot. It must ground answers in the user's stored transactions and clearly say when there is insufficient data.
+Legacy `transactions`, `budgets`, `agent_runs` and original rows are not renamed, destroyed, or assigned to the first login. A private integrity-checked pre-upgrade SQLite copy is outside the repository. Demo data is now explicit, labelled, and account-only rather than a global first-start seed.
 
-1. **Understand:** Normalize the request; recognize intents such as monthly total, category breakdown, month comparison, budget status, unusual transactions, forecast, and saving suggestions. Extract supported month/category filters. Ask a short clarification or return a helpful capability hint for unsupported or ambiguous requests.
-2. **Plan:** Map the detected goal to one or more registered tools. For example, “Why did I spend more this month?” selects monthly comparison and category analysis; “Can I still spend on food?” selects food-category budget status.
-3. **Execute:** Run the selected tools using the application's database session and validated arguments. A tool may not invent data or take an external financial action.
-4. **Verify:** Check that the results correspond to the requested period, use expense rather than income totals where appropriate, and have a valid data basis. Surface a low-data warning for forecasts or anomaly analysis where needed.
-5. **Respond:** Give a concise answer based on the tool outputs, include the period and relevant figures, state when the result is an estimate, and return a trace of the tools used. Store a minimal agent-run record for demonstration/debugging.
+SQLite is the staged development fallback. Durable cross-device deployment requires a server database. The Manus-managed MySQL-compatible database is the default intended target, but its one-way provisioning is awaiting explicit approval. Development and publication share that managed data; test suites therefore use their own temporary SQLite databases only. The adapter uses pool pre-ping and 240-second connection recycling for server storage. No public release is implied by a local build or checkpoint.
 
-### Initial tool registry
+## Synchronization
 
-- `get_transactions(period, category, type)`
-- `calculate_monthly_summary(period)`
-- `analyze_category_spending(period)`
-- `compare_months(current_period, previous_period)`
-- `check_budget_status(period, category)`
-- `detect_unusual_transactions(period)`
-- `forecast_monthly_spending(category, horizon)`
-- `generate_saving_recommendations(period)`
+A pull returns the complete authenticated account snapshot, including tombstones and its data version. The initial protocol deliberately does not promise incremental cursor pagination. A push accepts up to 100 validated operations with entity, sync UUID, unique operation UUID, expected base revision and payload. Account mutation locking serializes revision checks, financial writes and receipt recording. The same operation retried identically returns its original receipt; a reused ID with changed content is rejected. Stale updates or conflicting budget keys return explicit per-operation conflicts rather than last-write-wins.
 
-### Example agent query
+All batch inputs validate before any financial writes. The browser must keep in-flight operation content immutable, persist its queue before success feedback, remove only acknowledged operations, and never send an old account's queue under a newly signed-in identity. Snapshot installation and remaining pending overlays belong to the same account partition. A failed refresh is not described as a failed durable local save.
 
-**User:** “Why am I spending more this month?”  
-**Plan:** Compare current month with previous month, then rank category changes.  
-**Tools:** `compare_months`, `analyze_category_spending`.  
-**Answer:** Report the actual increase/decrease, identify the largest contributing categories, state the compared periods, and show a low-data note if the previous period has too few records. No unexplained invented figures.
+## Backup and recovery
 
-## 4. Scope and screens
+Portable backups contain versioned account-bound plaintext JSON records/budgets and an integrity checksum, not passwords or session tokens. Limits are 12 MiB and 20,000 entries per entity. Preview validates ownership, schema, checksum, field/date/money rules, duplicate UUIDs and budget keys without changing financial records. The token expires in ten minutes and is invalidated by intervening financial changes.
 
-### Required demo features
+Explicit confirmation creates a private pre-restore backup and replaces the account's financial state in one database transaction. Missing rows become tombstones; existing revisions advance, so other offline devices surface conflicts instead of replaying stale edits invisibly. Failure rolls back the replacement and recovery creation. Recovery snapshots can be downloaded only by their owner and use the same preview/confirm flow. Restore is initially online-only and disabled by the UI while its device has pending edits. Demo reset is a different action, never a personal-data recovery claim.
 
-- Dashboard with current-month spending, income, remaining budget, category mix, trend, budget progress, and recent transactions.
-- Add, edit, delete, filter, and search transaction records.
-- Suggested category assignment based on description keywords, editable by the user.
-- Monthly budgets by category and overall budget status.
-- CSV import with column validation and row-level error feedback.
-- AI assistant panel for the supported natural-language questions.
-- Anomaly detection, month comparison, spending forecast, and saving suggestions.
-- Clearly labelled synthetic demo data so screenshots are populated without misrepresenting sample records as real spending.
+## Agent and financial analysis
 
-### Explicitly out of scope for the first version
+The typed workflow remains **understand → plan → execute → verify → respond**. It recognizes supported calendar-month/category questions, chooses registered read-only tools, queries actual account-owned data, checks numeric/period consistency and composes a grounded answer with a visible trace. There is no paid LLM or bank API dependency. Broad conversational understanding remains outside its vocabulary.
 
-- Bank connections, payment transfers, financial-account credentials, multi-user authentication, mobile-native apps, paid AI APIs, and production financial advice.
-- PostgreSQL/Firebase and a separate Next.js service. The module boundaries will allow future replacement, but these features are not needed for the assignment demonstration.
+Money is integer paise internally. The planner rejects malformed dates, unsupported day/range requests and ambiguous month pairs. Explicit forecast months denote target months; bare/next-month forecasts target the following selected month. The verifier checks target months even for insufficient-history results. Category-filtered expense summaries explicitly label that income still covers all categories. Anomalies combine robust evidence with IsolationForest candidates when sufficient history exists. Forecasts use observed complete months, exclude incomplete current spending, and label residual-spread ranges as not confidence intervals.
 
-## 5. Data model
+## Project structure
 
-### `transactions`
+`app/auth.py` owns identity and OAuth sessions. `app/database.py` owns engine/session setup, additive initialization, account query/write hooks and account-only synthetic seeding. `app/models/` and `app/schemas/` define persistence and validated inputs. `app/api/` separates the overview, transaction, budget, analysis, agent, sync and recovery endpoints. `app/agent/`, `app/tools/` and `app/services/` contain the typed workflow, executable financial tools and calculations/import logic.
 
-- `id` (integer primary key)
-- `description` (required text)
-- `amount_paise` (positive integer)
-- `transaction_type` (`expense` or `income`)
-- `category` (required normalized category)
-- `transaction_date` (date)
-- `merchant` (optional text)
-- `notes` (optional text)
-- `category_source` (`user`, `suggested`, or `demo`)
-- `created_at`, `updated_at` (timestamps)
-
-### `budgets`
-
-- `id` (integer primary key)
-- `period` (`YYYY-MM`)
-- `category` (category or `Overall`)
-- `limit_paise` (positive integer)
-- `created_at`, `updated_at` (timestamps)
-- Unique constraint on `(period, category)`.
-
-### `agent_runs`
-
-- `id` (integer primary key)
-- `query` (user's question)
-- `intent` (resolved goal)
-- `selected_tools` (JSON list)
-- `response_summary` (brief result; avoid storing unnecessary sensitive details)
-- `created_at` (timestamp)
-
-Seed/demo records are synthetic and tagged as demo data. The UI will identify them, and reset/clear behavior will be explicit.
-
-## 6. API and page outline
-
-### Pages
-
-- `GET /` — dashboard
-- `GET /transactions` — transaction manager
-- `GET /budgets` — budget manager
-- `GET /assistant` — agent workspace (or an assistant panel on the dashboard)
-
-### API endpoints
-
-- `GET /api/dashboard?period=YYYY-MM` — KPI, trend, categories, budget progress, recent transactions
-- `GET /api/transactions` — list/filter/search/paginate
-- `POST /api/transactions` — create a validated transaction
-- `PUT /api/transactions/{id}` — update a transaction
-- `DELETE /api/transactions/{id}` — delete after UI confirmation
-- `POST /api/transactions/import` — validate and import CSV rows with a per-row report
-- `GET /api/budgets?period=YYYY-MM` — list budgets with current usage
-- `POST /api/budgets` — create/update a category or overall budget
-- `DELETE /api/budgets/{id}` — delete a budget after UI confirmation
-- `POST /api/agent/query` — interpret a natural-language question, execute tools, and return answer plus tool trace
-- `GET /api/analysis/anomalies?period=YYYY-MM` — unusual transaction candidates with method/explanation
-- `GET /api/analysis/forecast?category=...` — future-spend estimate and data-sufficiency note
-- `GET /api/health` — readiness check
-
-Every amount/date/category input is validated; errors are returned in a readable, structured form. Destructive actions require a UI confirmation.
-
-## 7. Proposed repository structure
-
-```text
-smart-expense-agent/
-├── app/
-│   ├── main.py                    # FastAPI app, routes and startup
-│   ├── config.py                  # environment-driven settings and DB path
-│   ├── database.py                # SQLAlchemy engine/session/base
-│   ├── models/                    # Transaction, Budget, AgentRun
-│   ├── schemas/                   # Pydantic request/response models
-│   ├── api/                       # dashboard, transactions, budgets, agent
-│   ├── agent/
-│   │   ├── state.py               # typed workflow state
-│   │   ├── understand.py          # intent and entity parsing
-│   │   ├── planner.py             # tool selection/arguments
-│   │   ├── graph.py               # workflow orchestration
-│   │   ├── verifier.py            # result/data checks
-│   │   └── response.py            # grounded response composition
-│   ├── tools/                     # callable financial analysis tools
-│   ├── services/                  # analysis, categorization, CSV import
-│   ├── templates/                 # Jinja page templates
-│   └── static/                    # CSS, JS, icons
-├── tests/                         # agent, API, model and analysis tests
-├── data/                          # local SQLite database (gitignored)
-├── docs/
-│   ├── architecture.md
-│   ├── agent-workflow.md
-│   ├── viva-guide.md
-│   └── screenshots/
-├── .env.example
-├── .gitignore
-├── README.md
-├── requirements.txt
-└── run.py
-```
-
-## 8. Development plan
-
-### Stage 1 — Foundation and architecture
-
-Set up the repository, configuration, database models, SQLite initialization, FastAPI app, navigation/layout, sample-data seeding option, and project documentation skeleton. Keep demo data explicitly synthetic.
-
-### Stage 2 — Expense and budget workflows
-
-Implement transaction CRUD, input validation, category suggestions, CSV import, monthly budgets, and dashboard APIs/UI. Check money handling, period boundaries, and empty states.
-
-### Stage 3 — Agent workflow
-
-Implement request understanding, supported entity extraction, tool registry, planner, execution, verification, grounded response, and tool-use trace. Support multi-tool questions and clear responses for unsupported/ambiguous requests.
-
-### Stage 4 — Intelligent analysis
-
-Implement category comparisons, budget alerts, anomaly detection, historical forecasting, and personalized savings rules. Include data-sufficiency checks and label estimates versus actuals.
-
-### Stage 5 — Integration and submission pack
-
-Run the project locally, resolve issues, add automated tests, prepare a clear README and viva guide, capture genuine screenshots of the working app, write the project report, and make the repository GitHub-ready. Connect/push to GitHub only through an authorized account/repository; no repository URL can be claimed until that operation succeeds.
-
-## 9. Demonstration and viva points
-
-The demo should show (1) adding a transaction, (2) observing the dashboard update, (3) setting a budget and seeing its progress, (4) asking a natural-language question, (5) showing the selected tool trace, (6) explaining how an anomaly/forecast is computed and where it is uncertain, and (7) importing a CSV or correcting a suggested category.
-
-The viva explanation can follow the standard agent loop: **perceive request → select goal and tools → act on the database → observe tool outputs → verify → respond**. The main distinction from a basic expense tracker/chatbot is that answers are generated from selected executable analysis tools and the user's stored transaction records.
-
-## 10. Main risks and mitigations
-
-- **Insufficient history:** Use synthetic demo data; show a clear low-data message and avoid presenting weak forecasts as facts.
-- **Misunderstood queries:** Limit the supported intents, expose the selected intent/tools, and request clarification instead of guessing.
-- **Money/date mistakes:** Store paise as integers, validate periods and dates, and test month boundaries.
-- **Overbuilt stack:** Keep one Python server and local SQLite for the first version; defer authentication, paid APIs, and external data services.
-- **Sample-data confusion:** Mark synthetic records in both the UI and stored data, and provide an explicit reset/clear operation.
-- **GitHub/submission access:** Keep the repo free of secrets and local database files; create or connect an accessible remote only when authorized and available.
+`web/` owns the frontend source, component registry outputs, device storage/outbox, visual styles, install metadata and public shell. `tests/` owns isolated unit/integration tests and test-only identity injection; production has no such identity bypass. `docs/` records architecture and contracts. Original report PDF/screenshots are version-1 assignment artifacts, not visual evidence of the redesigned interface. Secrets, local databases, exported backups, private recovery copies, dependencies and generated output are excluded from Git.

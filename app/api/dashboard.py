@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, TypeAlias
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -25,9 +25,10 @@ def _period(value: str | None) -> str:
 
 
 @router.get("/health")
-def health(session: Db):
-    session.execute(select(1))
-    return {"status": "ok", "agent": "deterministic-tool-agent", "database": "sqlite"}
+def health(request: Request):
+    with request.app.state.session_factory() as session:
+        session.execute(select(1))
+    return {"status": "ok", "agent": "deterministic-tool-agent", "database": request.app.state.engine.dialect.name}
 
 
 @router.get("/meta")

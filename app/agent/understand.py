@@ -10,6 +10,7 @@ from app.schemas import CATEGORIES
 MONTHS = {name.casefold(): number for number, name in enumerate(calendar.month_name) if name}
 MONTHS.update({name.casefold(): number for number, name in enumerate(calendar.month_abbr) if name})
 MONTH_PATTERN = "|".join(sorted(MONTHS, key=len, reverse=True))
+WEEKDAY_PATTERN = r"(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)"
 ALIASES = {
     "groceries": "Food", "grocery": "Food", "dining": "Food", "restaurant": "Food",
     "commute": "Transport", "travel": "Transport", "books": "Education", "rent": "Housing",
@@ -19,32 +20,65 @@ ALIASES = {
 
 def shift_period(period: str, delta: int) -> str:
     year, month = map(int, period.split("-"))
+    if not 1 <= year <= 9999 or not 1 <= month <= 12:
+        raise ValueError("Period must be a valid calendar month")
     absolute = year * 12 + month - 1 + delta
-    return f"{absolute // 12:04d}-{absolute % 12 + 1:02d}"
+    shifted_year, shifted_month = absolute // 12, absolute % 12 + 1
+    if not 1 <= shifted_year <= 9999:
+        raise ValueError("Period shift exceeds the supported calendar bounds")
+    return f"{shifted_year:04d}-{shifted_month:02d}"
 
 
 def parse_period(query: str, default_period: str, today: date | None = None) -> tuple[str | None, str | None]:
     today = today or date.today()
     text = query.casefold()
     clarification = "I can analyze calendar months. Which month (for example, November 2026) did you mean?"
-    if re.search(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b", text):
+    invalid_period = "I couldn't resolve that date. Please use a valid month between 1900-01 and 9999-12."
+
+    # Explicit day-level dates and weekdays are outside the monthly query contract.
+    if re.search(r"\b\d{4,}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b", text):
         return None, clarification
     if re.search(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{MONTH_PATTERN})\b|\b(?:{MONTH_PATTERN})\.?\s+\d{{1,2}}(?:st|nd|rd|th)?\b", text):
         return None, clarification
+    if re.search(rf"\b{WEEKDAY_PATTERN}\.?\b(?:'s)?", text):
+        return None, clarification
 
-    match = re.search(r"\b(\d{4})-(\d{2})\b", text)
-    if match:
-        year, month = int(match.group(1)), int(match.group(2))
-        if 1900 <= year <= 9999 and 1 <= month <= 12:
-            return f"{year:04d}-{month:02d}", None
-        return None, "I couldn't resolve that date. Please use a valid month such as 2026-04."
+    # Validate every ISO month token, including a second period in a comparison.
+    iso_matches = list(re.finditer(r"\b(\d{4,})-(\d{1,2})\b", text))
+    for match in iso_matches:
+        year_text, month_text = match.groups()
+        year, month = int(year_text), int(month_text)
+        if len(year_text) != 4 or not 1900 <= year <= 9999 or not 1 <= month <= 12:
+            return None, invalid_period
+    # Named month/year references must not silently degrade to the current year.
+    named_year_pattern = rf"\b(?:{MONTH_PATTERN})\.?\s+(\d{{4,}})\b|\b(\d{{4,}})\s+(?:{MONTH_PATTERN})\b"
+    for match in re.finditer(named_year_pattern, text):
+        year_text = match.group(1) or match.group(2)
+        year = int(year_text)
+        if len(year_text) != 4 or not 1900 <= year <= 9999:
+            return None, invalid_period
+
+    if re.search(r"\b(?:today|yesterday|tomorrow|tonight|weekend|daily|weekly|this morning|this afternoon|this evening|last night|last year|this year|past year|last quarter|this quarter|past quarter|past month|this week|next week|coming week|week to date|q[1-4]|(?:last|past|previous|prior)\s+(?:\d+\s+)?(?:days?|weeks?)|(?:last|past|previous|prior)\s+\d+\s+months?)\b", text):
+        return None, clarification
+    if iso_matches:
+        match = iso_matches[0]
+        return f"{int(match.group(1)):04d}-{int(match.group(2)):02d}", None
 
     if re.search(r"\b(last|previous|prior)\s+month\b", text):
-        return shift_period(default_period, -1), None
-    if re.search(r"\b(this|current|present)\s+month\b", text) or "today" in text:
+        try:
+            shifted = shift_period(default_period, -1)
+            if int(shifted[:4]) < 1900:
+                return None, invalid_period
+            return shifted, None
+        except ValueError:
+            return None, clarification
+    if re.search(r"\b(this|current|present)\s+month\b", text):
         return default_period, None
     if re.search(r"\bnext\s+month\b", text):
-        return shift_period(default_period, 1), None
+        try:
+            return shift_period(default_period, 1), None
+        except ValueError:
+            return None, "I can't resolve a month beyond December 9999. Please choose a supported calendar month."
 
     match = re.search(rf"\b({MONTH_PATTERN})\.?\s*(\d{{4}})?\b|\b(\d{{4}})\s+({MONTH_PATTERN})\b", text)
     if match:
@@ -52,12 +86,23 @@ def parse_period(query: str, default_period: str, today: date | None = None) -> 
         year_text = match.group(2) or match.group(3)
         month = MONTHS[month_text.rstrip(".")]
         year = int(year_text) if year_text else today.year
+        if not 1900 <= year <= 9999:
+            return None, invalid_period
         return f"{year:04d}-{month:02d}", None
 
-    unsupported_time = r"\b(yesterday|last week|this week|past \d+ days|last \d+ days|last year|this year|past year|last quarter|this quarter|past \d+ months|last \d+ months|previous \d+ months|in \d{4}|q[1-4])\b"
+    unsupported_time = (
+        r"\b(?:today|yesterday|tomorrow|tonight|this morning|this afternoon|this evening|"
+        r"last night|last day|past day|previous day|prior day|next day|this weekend|last weekend|weekend|"
+        r"last week|this week|past week|previous week|prior week|next week|coming week|week to date|"
+        r"past \d+ days?|last \d+ days?|previous \d+ days?|prior \d+ days?|"
+        r"past \d+ weeks?|last \d+ weeks?|previous \d+ weeks?|prior \d+ weeks?|"
+        r"last year|this year|past year|last quarter|this quarter|past quarter|past month|past \d+ months?|"
+        r"last \d+ months?|previous \d+ months?|prior \d+ months?|in \d{4}|q[1-4]|daily|weekly)\b"
+    )
     if re.search(unsupported_time, text) or re.search(r"\bsince\b", text):
         return None, clarification
-    if re.search(r"\b(?:19|20)\d{2}\b", text):
+    # A bare or malformed year should not be mistaken for the requested month.
+    if re.search(r"\b\d{4,}\b", text):
         return None, clarification
     return default_period, None
 
@@ -98,8 +143,10 @@ def understand(state: AgentState) -> AgentState:
         state.intent = "unsupported"
         state.clarification = state.clarification or "I can answer monthly totals, category spending, comparisons, budgets, unusual transactions, forecasts, and saving prompts. What would you like to know?"
 
-    mentions_two_months = len(re.findall(rf"\b(?:{MONTH_PATTERN})\b", text)) >= 2
-    if (" since " in f" {text} " or (re.search(r"\b(?:between|from)\b.*\b(?:and|to)\b", text) and state.intent != "month_comparison")):
+    mentions_two_months = len(re.findall(rf"\b(?:{MONTH_PATTERN})\b|\b\d{{4}}-\d{{1,2}}\b", text)) >= 2
+    if mentions_two_months and state.intent != "month_comparison":
+        state.clarification = "I can analyze one calendar month or compare two named months. Which specific month(s) should I use?"
+    if (" since " in f" {text} " or (re.search(r"\b(?:between|from)\b.*\b(?:and|to|through|until)\b", text) and state.intent != "month_comparison")):
         state.clarification = "I can analyze one calendar month or compare two named months. Which specific month(s) should I use?"
     if state.intent == "month_comparison" and mentions_two_months and not re.search(r"\b(?:19|20)\d{2}\b", text) and re.search(r"\b(?:dec|december)\b.*\b(?:jan|january)\b", text):
         state.clarification = "Please name the year for a December/January comparison so I don't assume the wrong year boundary."

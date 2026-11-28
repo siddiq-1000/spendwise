@@ -82,15 +82,15 @@ def import_csv(session: Session, content: bytes) -> dict:
             errors.append({"row": row_number, "error": "Missing value(s): " + ", ".join(missing_cells)})
             continue
         try:
-            payload = TransactionInput(
-                description=row["description"],
-                amount=Decimal(row["amount"]),
-                transaction_date=row["transaction_date"],
-                category=row.get("category", ""),
-                transaction_type=(row.get("transaction_type") or "expense").casefold(),
-                merchant="",
-                notes="Imported from CSV",
-            )
+            payload = TransactionInput.model_validate({
+                "description": row["description"],
+                "amount": Decimal(row["amount"]),
+                "transaction_date": row["transaction_date"],
+                "category": row.get("category", ""),
+                "transaction_type": (row.get("transaction_type") or "expense").casefold(),
+                "merchant": "",
+                "notes": "Imported from CSV",
+            })
             objects.append(Transaction(
                 description=payload.description,
                 amount_paise=amount_to_paise(payload.amount),

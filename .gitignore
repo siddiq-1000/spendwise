@@ -14,3 +14,12 @@ data/*.sqlite-*
 DATA/database.sqlite
 *.log
 .DS_Store
+
+# React/PWA generated outputs and private account exports.
+web/node_modules/
+web/dist/
+web/.vite/
+web/*.tsbuildinfo
+spendwise-backup*.json
+spendwise-recovery*.json
+private-backups/

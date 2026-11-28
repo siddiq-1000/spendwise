@@ -1,31 +1,33 @@
-# Validation evidence
+# Spendwise 2 validation evidence
 
-**Validated:** 28 November 2026, Ubuntu sandbox, Python 3.12. Tests run against isolated temporary SQLite databases, not the live demo database.
+Validated on 28 November 2026 in the Ubuntu sandbox with Python 3.12, Node 22.23.4 and pnpm 11.25.0. Backend tests use isolated temporary SQLite databases and test-only dependency injection; they never bypass runtime authentication or write the shared managed database.
 
 ## Automated checks
 
-| Check | Observed result |
-|---|---|
-| `.venv/bin/pytest -q` | **29 passed**, 1 upstream Starlette/AnyIO deprecation warning; 3.42 seconds in the final recorded full run |
-| `.venv/bin/python -m compileall -q app run.py tests` | Passed |
-| `.venv/bin/pip check` | No broken requirements found |
-| `node --check app/static/app.js` | Passed |
-| `git diff --check` | Passed for tracked changes |
+`.venv/bin/pytest -q` passed **67 tests** in the recorded final run. One upstream Starlette/AnyIO deprecation warning remains. CLI `pyright` reported **0 errors and 0 warnings**. Python compilation, `.venv/bin/pip check`, the retained vanilla JavaScript syntax check and `git diff --check` passed.
 
-The suite covers transaction CRUD/filtering and exact paise storage, amount/date/category validation, category suggestions, budget upserts and usage, income exclusion from expenses, tool selection and grounded responses, month/category parsing, unsupported/cross-year clarification, verification arithmetic, current-month exclusion from forecasts, insufficient history, calendar gaps and actual target-month extrapolation, anomaly evidence, CSV validation/caps/strict malformed-quote handling, demo clear/reset/restart preservation, template escaping, five page routes, and safe unexpected errors.
+The backend suite covers financial CRUD/validation/imports, exact integer paise, budget usage, calendar/query boundaries, explicit forecast targets and insufficient history, grounded agent verification, authenticated account isolation, real OAuth/JWT/state contracts with mocked provider responses only in pytest, additive legacy preservation, UUID sync receipts, identical concurrent retries, changed-operation rejection, revision conflicts, tombstones, validate-before-write rollback, account-bound checksummed backup preview and atomic recovery replacement. A stale-tab regression verifies that an account-A expected-owner header with a B session is rejected before financial writes; missing private mutation bindings are rejected as well.
 
-## Live application checks
+`pnpm --dir web install --frozen-lockfile`, TypeScript checks and the production frontend build passed. **12 frontend tests** passed. They cover exact money/projection behavior plus persisted IndexedDB outbox interruption recovery, immutable uncertain retry contents, ordered dependent revisions, explicit rejection correction with a fresh ID, uncertain-create deletion, attempted-request non-rebasing, atomic outgoing-content selection, restore-during-edit retention and late-response snapshot monotonicity. IndexedDB behavior is tested with the test-only fake-indexeddb package; these are not browser end-to-end tests.
 
-The managed Uvicorn process listened on port 3000. `/api/health` returned `status: ok`, `/api/health/database` is configured as a readiness probe, and `/manus-routes.json` returned the five implemented page routes. Live HTTP requests exercised all seven suggested assistant intents: monthly summary, comparison, category comparison, budgets, anomalies, forecast, and saving suggestions. Answers contained selected tools, verified results, and grounded amounts. A real browser assistant query was captured for the screenshots.
+The generated worker has no unresolved build placeholders. A static manifest-to-precache check verified **39 hashed assets**, including every emitted CSS file, self-hosted font and lazy page chunk, and confirmed every precached file exists. Worker syntax passed. API/OAuth prefixes are excluded from worker caching. Update activation waits for existing clients to close rather than deleting their matching asset cache mid-session.
 
-On the explicitly synthetic demo records, the selected November 2026 dashboard showed expenses ₹28,469, income ₹65,000, and remaining overall budget ₹7,531. After the calendar-spacing correction, the forecast endpoint estimated December 2026 spending at ₹28,239.19 with historical residual-spread range ₹28,153.49–₹28,324.89. These are software-demo outputs, not an analysis of a real person's spending.
+## Independent integration review
 
-## Independent read-only review
+One read-only shared-sandbox reviewer traced the new privacy, offline, restore and PWA integration without modifying files or using a browser. It confirmed that the original precache omitted Vite's separate CSS array and that installing a restore response could erase an edit written by another tab. Both were corrected. The parent also fixed previously identified attempted-operation coalescing, interrupted inflight work, same-record batching and stale-cookie account intent before final checks. Active tabs use Web Locks when available; the fallback uses immutable requests and account-scoped server receipts. Committed partition changes notify other tabs with BroadcastChannel, with focus/reconnect/reload fallback.
 
-A separate read-only implementation review checked the approved requirements, backend/frontend wiring, tool workflow, data handling, and tests. It confirmed a permissive CSV quoting issue: `"Coffee"junk` was being imported as altered text. The importer now uses strict CSV parsing, reports malformed rows, and preserves valid rows; the frontend delegates authoritative parsing to the backend. Dedicated regression tests verify malformed and unclosed quotes. Parent integration review also corrected forecast month spacing/target selection and savings prompts' budget-percent denominator, with dedicated regression tests.
+## Live HTTP evidence
 
-## Known limitations of the evidence
+The managed FastAPI command was restarted after the final backend integration. HTTP checks validate health/readiness, the exact seven-page route manifest, compiled React shell serving, the application-owned PWA manifest and worker, icons, original brand mark, hashed assets, missing-asset 404 behavior, and unauthenticated private API denials. Logged-out `/api/auth/me` reports `user: null` and `durable_storage: false` in staged SQLite. These checks do not write private financial data or establish browser login/install success.
 
-This is not an exhaustive browser end-to-end test suite or a security audit. Screenshots demonstrate rendered working pages and one real assistant interaction. The host language diagnostics were registered for Python/JavaScript/HTML/CSS, but its active interpreter reported unresolved Python project/dependency imports; functioning imports were confirmed through the project virtual environment, compilation, tests, and dependency checks. No claim of zero host-LSP warnings is made.
+## Evidence limits and release status
 
-The application is a single-user local demo with no authentication. Container-local SQLite is not durable hosted storage. Neither a production deployment nor a completed GitHub repository connection is established by these checks.
+No browser inspection, screenshots, Playwright/Puppeteer run or physical phone-install test was performed for this upgrade. Actual third-party-cookie behavior, embedded OAuth and installation vary by browser and still require device/browser verification. The implementation is a PWA, not an APK, iOS binary or App Store release. The Dockerfile's separate locked frontend-build stage is present, but the sandbox has no Docker engine, so no container-build result is claimed.
+
+Managed durable database provisioning remains disabled pending the user's separate approval. Container-local SQLite is staged development storage, not durable cross-device production persistence. No publication or GitHub repository transfer is claimed. The pre-upgrade private SQLite recovery copy remains outside the repository and is neither committed nor uploaded. The plaintext JSON backup is checksummed, not encrypted or cryptographically signed.
+
+Host-managed diagnostics are registered for Python, JavaScript, TypeScript, JSON, HTML and CSS. Some host Python import diagnostics can reflect its stale interpreter/module state; the recorded zero-error result belongs to the actual CLI pyright run with the working project environment, not a claim that every host diagnostic stream is empty.
+
+## Historical version-1 artifacts
+
+The existing `docs/screenshots/`, `docs/project-report.md` and `docs/Project_Report.pdf` were created for version 1, whose recorded backend suite passed 29 tests. Their single-user/no-auth screenshots and demo figures are historical and are not current upgrade evidence. Update those academic artifacts and personal details before final assignment submission.

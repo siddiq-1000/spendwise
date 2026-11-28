@@ -106,6 +106,8 @@ def verify(state: AgentState) -> bool:
         elif call.name == "forecast_monthly_spending":
             history = result.get("history")
             count = result.get("history_months")
+            if result.get("target_period") != shift_period(call.arguments["reference_period"], 1):
+                return False
             if not isinstance(history, list) or not isinstance(count, int) or count != len(history) or not result.get("note"):
                 return False
             values = []

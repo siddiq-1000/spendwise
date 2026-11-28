@@ -49,11 +49,11 @@
 - [x] Ensure the implementation demonstrates actual agent functionality and is explainable during the viva.
 - [x] The assignment deadline shown in the supplied brief is 7 December 2026.
 
-## Delivery evidence and remaining step
+## Historical version-1 delivery evidence
 
-Implementation, source, report, screenshots, README and viva/architecture/API documentation are complete. Final automated validation: 29 tests passed; Python compilation, dependency checks and JavaScript syntax checks passed. Genuine desktop and mobile screenshot evidence is stored under docs/screenshots. See docs/test-results.md for exact evidence and limitations.
+Version 1 delivered the source, report, screenshots, README and viva/architecture/API documentation. Its recorded validation was 29 tests passed. The genuine desktop/mobile screenshots and original report are version-1 artifacts, not evidence of the new PWA. Current upgrade evidence is recorded in docs/test-results.md.
 
-The source is GitHub-ready, but the accessible GitHub repository link remains outstanding until the project owner confirms a GitHub connection and transfer succeeds. No public deployment has been performed. The application is a local single-user demonstration without authentication; only labelled synthetic data is used in shared Preview.
+The accessible GitHub repository link remains outstanding until an authorized GitHub connection and transfer succeeds. No public deployment has been performed. Version 1 was a local single-user demonstration; the current upgrade below replaces that runtime with real account authentication and deliberately leaves its legacy unowned data untouched.
 
 ## User-requested visual update — 28 November 2026
 
@@ -62,3 +62,22 @@ The source is GitHub-ready, but the accessible GitHub repository link remains ou
 - [x] Refresh desktop/mobile screenshots and the project report for the updated interface.
 
 The exact reference image did not render in the available browser; `docs/design-reference.md` records the source and the described operations-dashboard language used for the adaptation. Final updated checks: 29 tests passed, JavaScript syntax/Python compilation/dependency checks passed. The accessible GitHub repository connection remains pending owner confirmation; no public deployment is claimed.
+
+## Mobile, own-data, recovery and engineered visualization upgrade
+
+- [ ] Make the application downloadable/installable on a phone in the mobile format selected by the user; do not claim a native APK or iOS release based on a web preview. **PWA implementation is prepared as the compatible provisional default; an actual phone install and any native-format choice are not verified.**
+- [x] Allow each authenticated user to see, query, edit and analyze only their own data. Server-derived ownership must cover records, budgets, imports, aggregates, agent history, sync and recovery; do not introduce third-party interface tracking.
+- [x] Keep core record/budget work usable offline with durable on-device storage and clear freshness/pending states, and support authenticated online synchronization with retry-safe operation IDs and explicit conflicts. Never replay another account's queue.
+- [x] Fix actual query and interaction issues found by the audit before repository handoff, including stale requests, overlapping assistant replies, misleading budget editing and save/refresh errors.
+- [x] Provide account-bound backup and restore to a validated original snapshot, with preview, explicit confirmation, atomic replacement and a recoverable pre-restore state. Preserve legacy data instead of guessing its account owner.
+- [x] Refine the supplied construction-dashboard design with accessible mobile flows, nice purpose-driven motion and a reduced-motion path. Use compatible real shadcn components, Motion and Animate UI tooling, and Bklit's engineered chart/data-visualization components.
+
+A private integrity-checked SQLite recovery copy remains outside Git and has not been uploaded. The account/outbox/recovery implementation is validated in isolated storage. Managed durable server storage remains disabled pending approval; development SQLite is not durable published-container storage. Browser cache eviction can remove on-device data, so downloaded backups remain important.
+
+## Landing-first, Nothing-inspired application entry
+
+- [x] Show a privacy-safe landing page first when opening the app, with account entry leading to that account's Overview; never show real account figures on the public landing.
+- [x] Use original glyph-like icons and licensed dotted display lettering inspired by Nothing's monochrome design language, without proprietary logos/fonts; keep financial values legible.
+- [x] Preserve the construction-operations information hierarchy and semantic chart colors while integrating real shadcn, Motion, Animate UI, and Bklit components.
+
+Upgrade validation: 67 backend tests and 12 frontend tests pass; CLI pyright reports zero errors/warnings; the locked frontend install, TypeScript checks, production build, worker syntax, Python compilation and dependency checks pass. The independent read-only review's stylesheet-precache and cross-tab restore defects are fixed. The complete hashed stylesheet/font/page-chunk precache is validated. No browser/screenshot/device verification, shared-database provisioning, publication or GitHub transfer is claimed.
