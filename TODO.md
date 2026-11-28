@@ -81,3 +81,9 @@ A private integrity-checked SQLite recovery copy remains outside Git and has not
 - [x] Preserve the construction-operations information hierarchy and semantic chart colors while integrating real shadcn, Motion, Animate UI, and Bklit components.
 
 Upgrade validation: 67 backend tests and 12 frontend tests pass; CLI pyright reports zero errors/warnings; the locked frontend install, TypeScript checks, production build, worker syntax, Python compilation and dependency checks pass. The independent read-only review's stylesheet-precache and cross-tab restore defects are fixed. The complete hashed stylesheet/font/page-chunk precache is validated. No browser/screenshot/device verification, shared-database provisioning, publication or GitHub transfer is claimed.
+
+## Monthly Control action contrast correction
+
+- [x] Ensure the Add Budget primary button uses bright white text on its dark background, rather than inheriting a gray/dark label from the global button reset; preserve the existing budget workflow and other component variants.
+
+The button reset now lives in the base cascade layer; the default action foreground token is pure white. Two new source-level regressions, the existing frontend tests, TypeScript checks and the production build pass. No private records were changed.

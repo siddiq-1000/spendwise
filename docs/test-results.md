@@ -31,3 +31,9 @@ Host-managed diagnostics are registered for Python, JavaScript, TypeScript, JSON
 ## Historical version-1 artifacts
 
 The existing `docs/screenshots/`, `docs/project-report.md` and `docs/Project_Report.pdf` were created for version 1, whose recorded backend suite passed 29 tests. Their single-user/no-auth screenshots and demo figures are historical and are not current upgrade evidence. Update those academic artifacts and personal details before final assignment submission.
+
+## Monthly Control button contrast correction
+
+The unlayered global `button { color: inherit; }` reset was overriding Tailwind component text-color utilities. It now resides in `@layer base`, so the default button foreground takes precedence. The primary foreground token is pure white (`#ffffff`). Add Budget and other default primary actions retain their original behavior; no financial records or budget API logic changed.
+
+The frontend suite now passes **14 tests**, including two source-level style regressions. TypeScript checking, the production build and `git diff --check` pass. Parsing the emitted CSS confirms that the inherited-color reset is only in the base layer and the primary utility refers to the white token. A live HTTP check confirms that the compiled CSS is served successfully and matches the worker's hashed precache. These are source/build/HTTP checks, not a new browser screenshot or physical-device visual verification.
