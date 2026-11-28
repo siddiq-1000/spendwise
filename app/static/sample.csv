@@ -1,0 +1,4 @@
+description,amount,transaction_date,transaction_type,category
+Illustrative grocery shop,1240.50,2026-01-08,expense,Food
+Illustrative bus pass,480.00,2026-01-12,expense,Transport
+Illustrative monthly pay,52000.00,2026-01-01,income,Salary
