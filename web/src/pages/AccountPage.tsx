@@ -132,13 +132,17 @@ export function AccountPage() {
       {workspace.offlineOnly && <div className="security-warning"><ShieldAlert size={18} /><div><strong>Offline access is not encrypted on this device.</strong><p>Anyone who can use this browser profile may be able to open the cached records. Sign in online to return to server-authoritative access.</p></div></div>}
 
       <div className="account-grid">
-        <Card className="surface-card"><CardHeader><CardTitle><span><HardDrive size={16} />Device and sync</span></CardTitle></CardHeader><CardContent className="account-card-body">
+        <Card className="surface-card" id="device-sync"><CardHeader><CardTitle><span><HardDrive size={16} />Device and sync</span></CardTitle></CardHeader><CardContent className="account-card-body">
           <div className="setting-row"><span>Connection</span><strong className={workspace.online && !workspace.offlineOnly ? "setting-green" : "setting-orange"}>{workspace.offlineOnly ? "Offline unlocked" : workspace.online ? "Online" : "Offline"}</strong></div>
           <div className="setting-row"><span>Changes waiting</span><strong>{workspace.pendingOperations.length}</strong></div>
           <div className="setting-row"><span>Last confirmed sync</span><strong>{workspace.lastSyncedAt ? new Date(workspace.lastSyncedAt).toLocaleString() : "No server sync yet"}</strong></div>
           <div className="storage-note">{auth.durableStorage ? "Durable account storage is enabled." : "Cross-device durable storage is not enabled in this environment yet."}</div>
+          <p className="field-note"><strong>Phone + computer:</strong> open the same Spendwise PWA address and sign in with the same verified account on both devices. Reconnect and use Sync now on the sending and receiving device. Offline edits stay on their originating device until accepted by the server.</p>
+          {!auth.durableStorage && <p className="field-note">This PWA currently uses staged SQLite server storage. A server restart/redeploy can lose that copy; managed durable storage still needs separate approval and configuration. “Up to date” confirms a sync response, not a durable backup.</p>}
+          <p className="field-note"><strong>Separate native app:</strong> the Expo/React Native Mobile app has its own database. Installing this PWA does not install that native app, and records do not automatically cross between them.</p>
           <p className="field-note">Offline records are saved in IndexedDB per account. Browser data is not encrypted by this app.</p>
           <div className="account-card-actions"><Button variant="outline" disabled={!workspace.online || workspace.offlineOnly} onClick={() => void workspace.syncNow()}>Sync now</Button><InstallPwaButton /></div>
+          <div className="install-steps"><span className="install-step-icon"><Smartphone size={18} /></span><p><strong>Install from your browser:</strong> Android Chrome → menu → Install app / Add to Home screen. iPhone Safari → Share → Add to Home Screen. Desktop Chrome/Edge → address-bar install icon. Use the full HTTPS app page, not an embedded preview. Installed mode uses the circular navigation button.</p></div>
         </CardContent></Card>
 
         <Card className="surface-card"><CardHeader><CardTitle><span><FileArchive size={16} />Backup and restore</span></CardTitle></CardHeader><CardContent className="account-card-body">

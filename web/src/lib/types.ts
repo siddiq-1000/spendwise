@@ -141,6 +141,15 @@ export interface AssistantResponse {
   verified: boolean;
 }
 
+export interface AssistantHistoryItem {
+  id: number;
+  query: string;
+  intent: string;
+  tools: string[];
+  response_summary: string;
+  created_at: string;
+}
+
 export interface RestorePreview {
   token: string;
   transaction_count: number;

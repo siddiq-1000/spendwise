@@ -87,3 +87,17 @@ Upgrade validation: 67 backend tests and 12 frontend tests pass; CLI pyright rep
 - [x] Ensure the Add Budget primary button uses bright white text on its dark background, rather than inheriting a gray/dark label from the global button reset; preserve the existing budget workflow and other component variants.
 
 The button reset now lives in the base cascade layer; the default action foreground token is pure white. Two new source-level regressions, the existing frontend tests, TypeScript checks and the production build pass. No private records were changed.
+
+
+## Navigation, chat discovery, demo and cross-device onboarding — 28 November 2026
+
+- [x] In normal browser mode, show a visible top navigation bar for Overview, Transactions, Budgets, Insights, Ask Spendwise, and Account & Data. On narrow browser screens, keep these reachable via a horizontal top navigation rather than hiding them behind a blocking overlay.
+- [x] In installed PWA standalone mode, use a thumb-reachable circular glass-style navigation button that opens a compact, content-sized panel. Escape, outside press, and destination selection close it; no half-screen blocking/frozen `More` sheet remains. Keep focus states, safe areas and reduced motion.
+- [x] Make the existing assistant an obvious Ask Spendwise destination. Show recent account-owned questions with saved answer summaries and tools; selecting one opens its historic answer, and re-asking reruns it explicitly. Label this as single-question deterministic analysis, not a persistent multi-turn/general LLM chat.
+- [x] Put a concise visual How to Use path on Overview, with direct actions to add an expense/income, create or preview a budget, ask the assistant, install the PWA and inspect sync status.
+- [x] Add a clearly labelled Try demo budget flow in Budgets. It requires explicit confirmation, loads only the existing synthetic sample rows and budget, labels sample budgets as SAMPLE, and leaves personal transactions/budgets untouched; users can clear synthetic records from Account & Data.
+- [x] Explain how to use the same PWA and verified account on a phone and computer. Do not claim durable cross-device sync until the Web project's separately approved managed database is provisioned; do not imply the native app's independent database is shared or import any legacy/local data without approval.
+
+Do not provision the Web project's managed database without the user's explicit confirmation of its one-way enablement and shared development/published data scope. The native Mobile project already has its own separate managed database and remains independent of this PWA.
+
+Delivery evidence: 70 backend tests, 17 frontend tests, TypeScript/build, pyright, asset/HTTP checks and nine synthetic-only browser interaction checks pass. Eleven actual UI captures (with test-only authentication and isolated synthetic SQLite) show the requested mockups. Physical PWA installation and real OAuth/browser-cookie behavior remain unverified; PWA managed durable storage is still disabled, separate native storage is not merged, and no publication or receipt-photo/cloud-LLM flow is claimed.

@@ -225,6 +225,15 @@ function WorkspaceProviderForOwner({
   }, [offlineOnly, ownerId, onInvalidSession, publishPartition]);
   syncRunner.current = syncNow;
 
+  const syncAndRefresh = useCallback(async () => {
+    try {
+      await refreshSnapshot();
+      await syncNow();
+    } catch {
+      // refreshSnapshot already exposes the error and retains this device's cache.
+    }
+  }, [refreshSnapshot, syncNow]);
+
   useEffect(() => {
     alive.current = true;
     let current = true;
@@ -377,7 +386,8 @@ function WorkspaceProviderForOwner({
   }, [ownerId]);
 
   const resetDemo = useCallback(async (clearOnly: boolean) => {
-    if (offlineOnly) throw new Error("Synthetic demo actions require a connection.");
+    if (offlineOnly || !navigator.onLine) throw new Error("Synthetic demo actions require a connection.");
+    if ((await readPartition(ownerId)).operations.length) throw new Error("Sync or resolve pending edits before changing synthetic demo rows.");
     if (clearOnly) {
       const result = await api<{ deleted: number }>("/api/demo", { method: "DELETE", headers: { "X-Spendwise-Owner": ownerId }, body: { confirm: true } });
       await refreshSnapshot();
@@ -405,7 +415,7 @@ function WorkspaceProviderForOwner({
     syncError,
     lastSyncedAt: partition?.snapshot?.synced_at || null,
     refreshSnapshot,
-    syncNow,
+    syncNow: syncAndRefresh,
     addTransaction,
     updateTransaction,
     deleteTransaction,
@@ -419,7 +429,7 @@ function WorkspaceProviderForOwner({
     refreshAnalysis,
     askAssistant,
     resetDemo,
-  }), [ownerId, offlineOnly, online, ready, partition, projected.snapshot, projected.transactions, projected.budgets, period, syncStatus, syncError, refreshSnapshot, syncNow, addTransaction, updateTransaction, deleteTransaction, addBudget, updateBudgetLimit, deleteBudget, retryOperation, useServerConflict, saveConflictAsNew, restoreSnapshot, refreshAnalysis, askAssistant, resetDemo]);
+  }), [ownerId, offlineOnly, online, ready, partition, projected.snapshot, projected.transactions, projected.budgets, period, syncStatus, syncError, refreshSnapshot, syncAndRefresh, addTransaction, updateTransaction, deleteTransaction, addBudget, updateBudgetLimit, deleteBudget, retryOperation, useServerConflict, saveConflictAsNew, restoreSnapshot, refreshAnalysis, askAssistant, resetDemo]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

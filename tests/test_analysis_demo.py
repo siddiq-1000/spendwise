@@ -108,3 +108,22 @@ def test_existing_empty_sqlite_database_is_not_treated_as_new(tmp_path: Path, ma
         pass
     _, client = make_client(seed_demo=True, db_path=db_path)
     assert client.get("/api/meta").json()["demo_count"] == 0
+
+
+def test_demo_reset_does_not_revive_deleted_personal_budget_or_change_active_limit(make_client):
+    from sqlalchemy import select
+    from app.models import Budget
+
+    app, client = make_client()
+    period = date.today().strftime("%Y-%m")
+    deleted = client.post("/api/budgets", json={"period": period, "category": "Food", "limit": "123.00"}).json()
+    active = client.post("/api/budgets", json={"period": period, "category": "Transport", "limit": "456.00"}).json()
+    assert client.delete(f"/api/budgets/{deleted['id']}").status_code == 200
+    assert client.post("/api/demo/reset", json={"confirm": True}).status_code == 200
+    with app.state.session_factory() as session:
+        food = session.scalar(select(Budget).where(Budget.id == deleted["id"]).execution_options(include_deleted=True))
+        assert food.is_deleted is True and food.is_demo is False and food.limit_paise == 12_300
+    visible = client.get(f"/api/budgets?period={period}").json()["items"]
+    assert not any(row["category"] == "Food" for row in visible)
+    transport = next(row for row in visible if row["id"] == active["id"])
+    assert transport["limit"] == 456.0 and transport["is_demo"] is False

@@ -103,7 +103,7 @@ def seed_demo_data(session: Session, today: date | None = None) -> None:
             existing = session.scalar(select(Budget).where(Budget.period == period, Budget.category == category).execution_options(include_deleted=True))
             if existing is None:
                 session.add(Budget(period=period, category=category, limit_paise=limit_rupees * 100, is_demo=True))
-            elif existing.is_deleted:
+            elif existing.is_deleted and existing.is_demo:
                 existing.is_deleted = False
                 existing.limit_paise = limit_rupees * 100
                 existing.is_demo = True

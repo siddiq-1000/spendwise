@@ -1,0 +1,14 @@
+{
+  "note": "Synthetic-only temporary SQLite and test identity; local browser checks are NOT real OAuth, physical-device installation or durability verification.",
+  "checks": [
+    "Desktop browser has six visible top destinations and no installed bubble",
+    "Overview first step opens transaction editor",
+    "Demo asks for explicit confirmation; Cancel closes, confirmed flow shows SAMPLE budgets",
+    "Real isolated agent answers, history survives reload, selecting saved summary and explicit rerun work",
+    "Server question history is hidden on disconnect instead of fabricated offline",
+    "Simulated installed phone mode has six circular destinations, no overlay/scroll lock, closes on Escape/outside/destination and returns Escape focus",
+    "Browser top navigation visible and no horizontal page overflow at 320/360/390/768/1024/1440px",
+    "Manual Sync now pulls a record added through another client into the receiving browser",
+    "No JavaScript page errors in desktop or simulated installed mode"
+  ]
+}

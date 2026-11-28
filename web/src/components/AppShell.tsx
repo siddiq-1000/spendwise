@@ -1,34 +1,34 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Activity, ArrowLeftRight, Bot, CalendarDays, ChevronDown, CircleUserRound,
-  CreditCard, Gauge, MoreHorizontal, ShieldCheck, Sparkles, WalletCards,
+  Activity, ArrowLeftRight, Bot, CalendarDays, CircleUserRound,
+  Gauge, Menu, WalletCards, X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BrandMark } from "@/components/BrandMark";
 import { ConflictCenter } from "@/components/ConflictCenter";
 import { useAuthSession } from "@/lib/auth-context";
 import { useWorkspace } from "@/lib/workspace-context";
 import { monthLabel } from "@/lib/money";
+import { readStandaloneDisplayMode, subscribeToStandaloneDisplayMode } from "@/lib/pwa-display-mode";
 import type { LucideIcon } from "lucide-react";
 
 interface NavItem { label: string; path: string; icon: LucideIcon; description: string }
 const navigation: NavItem[] = [
-  { label: "Overview", path: "/overview", icon: Gauge, description: "Monthly command center" },
-  { label: "Transactions", path: "/transactions", icon: ArrowLeftRight, description: "Personal ledger" },
-  { label: "Budgets", path: "/budgets", icon: WalletCards, description: "Planned limits" },
-  { label: "Insights", path: "/insights", icon: Activity, description: "Patterns and outlook" },
-  { label: "Assistant", path: "/assistant", icon: Bot, description: "Grounded analysis" },
-  { label: "Account & Data", path: "/account", icon: CircleUserRound, description: "Backup and device" },
+  { label: "Overview", path: "/overview", icon: Gauge, description: "Your month at a glance" },
+  { label: "Transactions", path: "/transactions", icon: ArrowLeftRight, description: "Add and review records" },
+  { label: "Budgets", path: "/budgets", icon: WalletCards, description: "Plan monthly limits" },
+  { label: "Insights", path: "/insights", icon: Activity, description: "Patterns and estimates" },
+  { label: "Ask Spendwise", path: "/assistant", icon: Bot, description: "Chat with your financial analysis assistant" },
+  { label: "Account & Data", path: "/account", icon: CircleUserRound, description: "Device, sync, and backup" },
 ];
 const pageMeta: Record<string, { title: string; note: string; eyebrow: string }> = {
   "/overview": { title: "Overview", note: "Your month, measured without the noise.", eyebrow: "FINANCIAL WORKSPACE" },
   "/transactions": { title: "Transactions", note: "Every entry, one clear line at a time.", eyebrow: "ACTIVITY REGISTER" },
   "/budgets": { title: "Budgets", note: "Planned limits alongside recorded spending.", eyebrow: "MONTHLY CONTROL" },
   "/insights": { title: "Insights", note: "Review signals, evidence, and what remains uncertain.", eyebrow: "PATTERNS & OUTLOOK" },
-  "/assistant": { title: "Assistant", note: "Ask a specific question about your own records.", eyebrow: "ANALYSIS DESK" },
+  "/assistant": { title: "Ask Spendwise", note: "Ask a question about your own saved records.", eyebrow: "YOUR FINANCIAL ASSISTANT" },
   "/account": { title: "Account & Data", note: "Your account, local device, and recovery options.", eyebrow: "PRIVACY & BACKUP" },
 };
 
@@ -51,26 +51,79 @@ function SyncPill() {
   );
 }
 
-function NavigationLink({ item, mobile = false }: { item: NavItem; mobile?: boolean }) {
+function NavigationLink({ item, mode, featured = false, onNavigate }: {
+  item: NavItem;
+  mode: "top" | "bubble";
+  featured?: boolean;
+  onNavigate?: () => void;
+}) {
   const Icon = item.icon;
+  const label = item.label;
   return (
-    <NavLink className={({ isActive }) => `nav-link${isActive ? " nav-link-active" : ""}${mobile ? " nav-link-mobile" : ""}`} to={item.path} aria-label={item.label} title={item.description}>
-      <Icon size={18} strokeWidth={1.7} /><span>{mobile ? item.label.replace("Transactions", "Ledger").replace("Budgets", "Plan") : item.label}</span>
-      {!mobile && <span className="nav-active-mark" />}
+    <NavLink
+      className={({ isActive }) => `${mode === "top" ? "top-nav-link" : "bubble-nav-link"}${isActive ? " nav-link-active" : ""}${featured ? " bubble-nav-featured" : ""}`}
+      to={item.path}
+      aria-label={item.label}
+      title={item.description}
+      onClick={onNavigate}
+    >
+      <Icon size={mode === "top" ? 15 : 18} strokeWidth={1.8} />
+      <span>{label}</span>
     </NavLink>
   );
 }
 
-function MobileMore({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+function BubbleNavigation({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const assistant = navigation.find((item) => item.path === "/assistant");
+  const otherItems = navigation.filter((item) => item.path !== "/assistant");
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => containerRef.current?.querySelector<HTMLAnchorElement>(".bubble-nav-link")?.focus());
+    const onPointerDown = (event: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, setOpen]);
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="mobile-more-sheet">
-        <DialogHeader><DialogTitle>More in Spendwise</DialogTitle></DialogHeader>
-        <nav className="mobile-more-links">
-          {navigation.slice(4).map((item) => <NavigationLink key={item.path} item={item} />)}
-        </nav>
-      </DialogContent>
-    </Dialog>
+    <div className="bubble-navigation" ref={containerRef}>
+      {open && (
+        <section className="bubble-nav-panel" id="standalone-nav-panel" aria-label="Spendwise destinations">
+          <div className="bubble-nav-heading"><span className="bubble-nav-mark"><i /><i /><i /></span><div><strong>Go to</strong><small>Choose a place in Spendwise</small></div></div>
+          <nav className="bubble-nav-grid" aria-label="App destinations">
+            {assistant && <NavigationLink item={assistant} mode="bubble" featured onNavigate={() => setOpen(false)} />}
+            {otherItems.map((item) => <NavigationLink key={item.path} item={item} mode="bubble" onNavigate={() => setOpen(false)} />)}
+          </nav>
+        </section>
+      )}
+      <button
+        ref={toggleRef}
+        className={`bubble-nav-toggle${open ? " bubble-nav-toggle-open" : ""}`}
+        type="button"
+        aria-label={open ? "Close app navigation" : "Open app navigation"}
+        aria-expanded={open}
+        aria-controls="standalone-nav-panel"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <X size={22} /> : <Menu size={22} />}
+        <span className="sr-only">{open ? "Close navigation" : "Open navigation"}</span>
+      </button>
+    </div>
   );
 }
 
@@ -78,37 +131,27 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const workspace = useWorkspace();
   const auth = useAuthSession();
   const location = useLocation();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [installed, setInstalled] = useState(() => readStandaloneDisplayMode());
   const reducedMotion = useReducedMotion();
   const meta = pageMeta[location.pathname] ?? pageMeta["/overview"];
   const active = navigation.find((item) => item.path === location.pathname);
-  const mobilePrimary = navigation.slice(0, 4);
   const currentUser = auth.user ?? auth.offlineUser;
   const initials = (currentUser?.name || "S").trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "S";
 
-  return (
-    <div className="workspace-layout">
-      <aside className="sidebar">
-        <Link to="/overview" className="sidebar-brand"><BrandMark /></Link>
-        <div className="sidebar-section-label">WORKSPACE</div>
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          {navigation.map((item) => <NavigationLink key={item.path} item={item} />)}
-        </nav>
-        <div className="sidebar-spacer" />
-        <div className="sidebar-assurance"><ShieldCheck size={15} /><span>Account-scoped<br />personal records</span></div>
-        <Link className="sidebar-profile" to="/account">
-          <span className="avatar-mark">{initials}</span>
-          <span className="sidebar-profile-copy"><strong>{currentUser?.name || "Your account"}</strong><small>{workspace.offlineOnly ? "Offline on this device" : "Private workspace"}</small></span>
-          <ChevronDown size={14} />
-        </Link>
-      </aside>
+  useEffect(() => subscribeToStandaloneDisplayMode(setInstalled), []);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+  useEffect(() => setMenuOpen(false), [installed]);
 
+  return (
+    <div className="workspace-layout" data-display-mode={installed ? "installed" : "browser"}>
       <div className="workspace-main">
         <header className="topbar">
           <div className="topbar-left">
-            <span className="mobile-brand"><BrandMark compact /></span>
+            <Link to="/overview" className="topbar-brand" aria-label="Spendwise overview"><BrandMark compact /></Link>
             <div className="topbar-crumb"><span>Spendwise</span><span className="crumb-slash">/</span><strong>{active?.label ?? "Overview"}</strong></div>
           </div>
+          {!installed && <nav className="browser-navigation" aria-label="Main navigation">{navigation.map((item) => <NavigationLink key={item.path} item={item} mode="top" />)}</nav>}
           <div className="topbar-actions">
             <label className="month-picker-wrap" title={`Selected month · ${monthLabel(workspace.period)}`}>
               <CalendarDays size={15} aria-hidden="true" />
@@ -142,14 +185,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           </motion.main>
         )}
       </div>
-
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        {mobilePrimary.map((item) => <NavigationLink key={item.path} item={item} mobile />)}
-        <button className={`nav-link nav-link-mobile${location.pathname === "/assistant" || location.pathname === "/account" ? " nav-link-active" : ""}`} type="button" onClick={() => setMoreOpen(true)}>
-          <MoreHorizontal size={19} strokeWidth={1.8} /><span>More</span>
-        </button>
-      </nav>
-      <MobileMore open={moreOpen} setOpen={setMoreOpen} />
+      <BubbleNavigation open={menuOpen} setOpen={setMenuOpen} />
     </div>
   );
 }

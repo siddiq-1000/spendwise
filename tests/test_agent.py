@@ -75,3 +75,33 @@ def test_agent_category_specific_total_filters_other_categories_and_income(make_
     summary = result["results"]["calculate_monthly_summary"]
     assert summary["category"] == "Food" and summary["expenses"] == 20.0
     assert result["verified"] is True and "Food expenses are ₹20.00" in result["answer"]
+
+
+def test_agent_history_is_recent_and_scoped_to_the_authenticated_account(make_client, tmp_path):
+    shared = tmp_path / "history.sqlite"
+    _, client_a = make_client(owner="account-a", db_path=shared)
+    _, client_b = make_client(owner="account-b", db_path=shared)
+    period = date.today().strftime("%Y-%m")
+
+    client_a.post("/api/agent/query", json={"query": "How much did I spend this month?", "period": period})
+    client_b.post("/api/agent/query", json={"query": "Am I within my budget?", "period": period})
+
+    history_a = client_a.get("/api/agent/history").json()["items"]
+    history_b = client_b.get("/api/agent/history").json()["items"]
+    assert len(history_a) == len(history_b) == 1
+    assert history_a[0]["query"] == "How much did I spend this month?"
+    assert history_a[0]["response_summary"]
+    assert history_a[0]["tools"] == ["calculate_monthly_summary"]
+    assert history_b[0]["query"] == "Am I within my budget?"
+    assert client_a.get("/api/agent/history?limit=0").status_code == 422
+    assert client_a.get("/api/agent/history?limit=51").status_code == 422
+    client_a.post("/api/agent/query", json={"query": "Find unusual transactions", "period": period})
+    latest = client_a.get("/api/agent/history?limit=1").json()["items"]
+    assert len(latest) == 1
+    assert latest[0]["query"] == "Find unusual transactions"
+    assert client_b.get("/api/agent/history").json()["items"] == history_b
+
+
+def test_agent_history_requires_a_verified_account(make_client):
+    _, client = make_client(authenticated=False)
+    assert client.get("/api/agent/history").status_code == 401

@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CircleDollarSign, ShieldCheck, TrendingDown, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Bot, CircleDollarSign, CirclePlus, ShieldCheck, Smartphone, TrendingDown, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AreaChart, Area } from "@/components/charts/area-chart";
 import { Grid } from "@/components/charts/grid";
@@ -148,6 +148,15 @@ export function OverviewPage() {
 
   return (
     <div className="page-stack">
+      <section className="quick-start-guide" aria-label="How to use Spendwise">
+        <header><h2>How to use Spendwise</h2><p>Start with an entry. Your summaries update here.</p></header>
+        <div className="quick-start-steps">
+          <Link to="/transactions?add=expense"><span className="quick-step-number">01</span><CirclePlus size={18} /><div><strong>Add expense / income</strong><small>Transactions → Add transaction</small></div><ArrowRight size={14} /></Link>
+          <Link to="/budgets"><span className="quick-step-number">02</span><Wallet size={18} /><div><strong>Set or try a budget</strong><small>Monthly limits, or confirmed samples</small></div><ArrowRight size={14} /></Link>
+          <Link to="/assistant"><span className="quick-step-number">03</span><Bot size={18} /><div><strong>Ask Spendwise</strong><small>Answers + recent-question list</small></div><ArrowRight size={14} /></Link>
+          <Link to="/account#device-sync"><span className="quick-step-number">04</span><Smartphone size={18} /><div><strong>Install & check sync</strong><small>Same PWA, same account on both devices</small></div><ArrowRight size={14} /></Link>
+        </div>
+      </section>
       <div className="workspace-context-strip"><span className="context-mark"><CircleDollarSign size={15} /></span><span>Full account history · figures recomputed from this device’s latest snapshot</span><Badge variant="outline" className="freshness-badge">{recordFreshness}</Badge></div>
       <section className="stats-grid" aria-label={`${monthLabel(workspace.period)} financial totals`}>
         <StatTile label="Expenses" amount={formatPaise(summary.expenses, true)} foot={changeText} tone="blue" icon={TrendingDown} />

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertTriangle, CirclePlus, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, CirclePlus, FlaskConical, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/Surface";
 import { useWorkspace } from "@/lib/workspace-context";
-import { buildBudgetViews, decimalAmountFromPaise, formatPaise, monthLabel, parseMoneyInput } from "@/lib/money";
+import { buildBudgetViews, decimalAmountFromPaise, formatPaise, monthKey, monthLabel, parseMoneyInput } from "@/lib/money";
 import type { BudgetRecord } from "@/lib/types";
 
 const categories = ["Overall", "Food", "Transport", "Shopping", "Education", "Housing", "Utilities", "Health", "Entertainment", "Other"];
@@ -82,6 +83,8 @@ export function BudgetsPage() {
   const [editing, setEditing] = useState<BudgetRecord | null>(null);
   const [deleting, setDeleting] = useState<BudgetRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [demoConfirm, setDemoConfirm] = useState(false);
+  const demoDisabled = !workspace.online || workspace.offlineOnly || workspace.pendingOperations.length > 0;
   const budgets = buildBudgetViews(workspace.budgets, workspace.transactions, workspace.period);
   const sumLimits = budgets.filter((item) => item.category !== "Overall").reduce((total, item) => total + item.limit_paise, 0);
   const sumSpent = budgets.filter((item) => item.category !== "Overall").reduce((total, item) => total + item.spent_paise, 0);
@@ -94,10 +97,16 @@ export function BudgetsPage() {
     setNotice(`The ${deleting.category} budget delete is queued on this device until sync is accepted.`);
     setDeleting(null);
   };
+  const tryDemo = async () => {
+    const count = await workspace.resetDemo(false);
+    workspace.setPeriod(monthKey());
+    setNotice(`${count} synthetic example rows loaded. Sample budgets are marked SAMPLE. Personal records were preserved; totals include both sample and personal expenses until you clear samples.`);
+  };
 
   return (
     <div className="page-stack">
-      <div className="page-action-row"><p className="page-statline">Limits for {monthLabel(workspace.period)} · actual expense records only</p><Button onClick={openNew}><CirclePlus size={16} />Add budget</Button></div>
+      <div className="page-action-row"><p className="page-statline">Limits for {monthLabel(workspace.period)} · recorded expenses only</p><div className="budget-action-buttons"><Button variant="outline" disabled={demoDisabled} onClick={() => setDemoConfirm(true)}><FlaskConical size={16} />Try demo budget</Button><Button onClick={openNew}><CirclePlus size={16} />Add budget</Button></div></div>
+      <section className="demo-budget-strip" aria-label="Sample budget explanation"><div><strong>A quick tour, using sample records.</strong><p>Try a ₹7,500 Food limit, ₹36,000 overall limit and sample expenses. Matching personal budgets stay unchanged. Samples affect totals; <Link to="/account">clear synthetic rows in Account & Data</Link> when finished.</p>{demoDisabled && <p>Connect and sync or resolve all pending edits before loading samples.</p>}</div></section>
       {notice && <div className="inline-success"><span className="notice-mark">✓</span>{notice}</div>}
       {budgets.length > 0 && <section className="budget-summary-strip"><div><small>VISIBLE CATEGORY LIMITS</small><strong>{formatPaise(sumLimits, true)}</strong><span>Overall limits are shown separately.</span></div><div><small>SPENT AGAINST THESE LIMITS</small><strong>{formatPaise(sumSpent, true)}</strong><span>A record may also be counted in an overall limit.</span></div><div><small>ATTENTION</small><strong>{budgets.filter((item) => item.status !== "safe").length} <em>{budgets.filter((item) => item.status !== "safe").length === 1 ? "limit" : "limits"}</em></strong><span>Thresholds are labelled below.</span></div></section>}
       {budgets.length ? (
@@ -107,7 +116,7 @@ export function BudgetsPage() {
             const over = budget.remaining_paise < 0;
             return (
               <article key={budget.sync_id} className={`budget-card budget-${budget.status}`}>
-                <div className="budget-card-top"><div><span className="budget-card-period">{budget.category === "Overall" ? "ALL CATEGORIES" : "CATEGORY LIMIT"}</span><h2>{budget.category}</h2><p>{monthLabel(budget.period)}</p></div><span className={`budget-state state-${budget.status}`}>{budget.status === "safe" ? "On track" : budget.status === "warning" ? "Near limit" : "Over limit"}</span></div>
+                <div className="budget-card-top"><div><span className="budget-card-period">{budget.category === "Overall" ? "ALL CATEGORIES" : "CATEGORY LIMIT"} {budget.is_demo && <span className="sample-badge">SAMPLE</span>}</span><h2>{budget.category}</h2><p>{monthLabel(budget.period)}</p></div><span className={`budget-state state-${budget.status}`}>{budget.status === "safe" ? "On track" : budget.status === "warning" ? "Near limit" : "Over limit"}</span></div>
                 <div className="budget-actual"><strong>{formatPaise(budget.spent_paise, true)}</strong><span>of {formatPaise(budget.limit_paise, true)}</span></div>
                 <Progress value={Math.min(100, Math.max(0, budget.utilization))} aria-label={`${budget.category} budget ${Math.round(budget.utilization)} percent used`} className={`budget-progress progress-${budget.status}`} />
                 <div className="budget-progress-caption"><span>{Math.round(budget.utilization)}% used</span><span>{over ? `${formatPaise(Math.abs(budget.remaining_paise), true)} over limit` : `${formatPaise(budget.remaining_paise, true)} remaining`}</span></div>
@@ -121,6 +130,7 @@ export function BudgetsPage() {
       <p className="page-disclaimer">Budget status is computed from saved transaction records on this device. Income is never counted as spending. Offline edits are not presented as server-confirmed.</p>
       <BudgetEditor key={editing?.sync_id ?? "new"} open={editorOpen} onOpenChange={setEditorOpen} record={editing} onSaved={setNotice} />
       <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open) setDeleting(null); }} title="Delete this budget?" description={deleting ? `${deleting.category} · ${monthLabel(deleting.period)} · ${formatPaise(deleting.limit_paise)}. The budget remains visible in the server snapshot until the delete is accepted.` : "This budget will be marked deleted."} confirmLabel="Delete budget" onConfirm={remove} />
+      <ConfirmDialog open={demoConfirm} onOpenChange={setDemoConfirm} title="Load synthetic sample budgets and expenses?" description="This resets existing synthetic rows and loads seven months of sample transactions plus current/previous-month budgets. Personal transactions and budgets remain unchanged, and matching personal budgets are skipped. Samples are included in summaries until cleared in Account & Data. Nothing is connected to a bank." confirmLabel="Load sample demo" onConfirm={tryDemo} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowDownRight, ArrowUpRight, Check, CirclePlus, FileUp, Search, Trash2 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,11 +125,12 @@ function TransactionRow({ record, onEdit, onDelete }: {
 
 export function TransactionsPage() {
   const workspace = useWorkspace();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [type, setType] = useState("all");
   const [monthScope, setMonthScope] = useState("month");
-  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(() => searchParams.get("add") === "expense");
   const [editing, setEditing] = useState<TransactionRecord | null>(null);
   const [deleting, setDeleting] = useState<TransactionRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -147,6 +149,21 @@ export function TransactionsPage() {
 
   const openCreate = () => { setEditing(null); setEditorOpen(true); setNotice(null); };
   const openEdit = (record: TransactionRecord) => { setEditing(record); setEditorOpen(true); setNotice(null); };
+
+  useEffect(() => {
+    if (searchParams.get("add") !== "expense") return;
+    setEditing(null);
+    setEditorOpen(true);
+  }, [searchParams]);
+
+  const changeEditorOpen = (open: boolean) => {
+    setEditorOpen(open);
+    if (!open && searchParams.has("add")) {
+      const remaining = new URLSearchParams(searchParams);
+      remaining.delete("add");
+      setSearchParams(remaining, { replace: true });
+    }
+  };
 
   const deleteSelected = async () => {
     if (!deleting) return;
@@ -194,7 +211,7 @@ export function TransactionsPage() {
         </div>
         <div className="ledger-footer"><span>Local edits are clearly marked until a server revision acknowledges them.</span><a href="/static/sample.csv" download="sample.csv">Download illustrative sample CSV</a></div>
       </section>
-      <TransactionEditor key={editing?.sync_id ?? "create"} open={editorOpen} onOpenChange={setEditorOpen} record={editing} onSaved={setNotice} />
+      <TransactionEditor key={editing?.sync_id ?? "create"} open={editorOpen} onOpenChange={changeEditorOpen} record={editing} onSaved={setNotice} />
       <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open) setDeleting(null); }} title="Delete this transaction?" description={deleting ? `“${deleting.description}” · ${formatPaise(transactionPaise(deleting))}. The delete is saved as a local tombstone and stays recoverable until the server accepts it.` : "This record will be marked deleted."} confirmLabel="Delete transaction" onConfirm={deleteSelected} />
     </div>
   );
