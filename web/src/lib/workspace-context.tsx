@@ -35,6 +35,10 @@ import type {
 } from "@/lib/types";
 
 export type SyncStatus = "loading" | "cached" | "synced" | "syncing" | "offline" | "error";
+export interface DemoActionStatus {
+  phase: "loading" | "success" | "error";
+  message: string;
+}
 
 interface WorkspaceContextValue {
   ownerId: string;
@@ -50,6 +54,7 @@ interface WorkspaceContextValue {
   setPeriod: (period: string) => void;
   syncStatus: SyncStatus;
   syncError: string | null;
+  demoAction: DemoActionStatus | null;
   lastSyncedAt: string | null;
   refreshSnapshot: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -103,7 +108,9 @@ function WorkspaceProviderForOwner({
   const [period, setPeriod] = useState(monthKey());
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("loading");
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [demoAction, setDemoAction] = useState<DemoActionStatus | null>(null);
   const syncPromise = useRef<Promise<void> | null>(null);
+  const demoActionPromise = useRef<Promise<number> | null>(null);
   const syncRerunRequested = useRef(false);
   const syncRunner = useRef<() => Promise<void>>(async () => undefined);
   const alive = useRef(true);
@@ -385,17 +392,39 @@ function WorkspaceProviderForOwner({
     });
   }, [ownerId]);
 
-  const resetDemo = useCallback(async (clearOnly: boolean) => {
-    if (offlineOnly || !navigator.onLine) throw new Error("Synthetic demo actions require a connection.");
-    if ((await readPartition(ownerId)).operations.length) throw new Error("Sync or resolve pending edits before changing synthetic demo rows.");
-    if (clearOnly) {
-      const result = await api<{ deleted: number }>("/api/demo", { method: "DELETE", headers: { "X-Spendwise-Owner": ownerId }, body: { confirm: true } });
-      await refreshSnapshot();
-      return result.deleted;
+  const resetDemo = useCallback((clearOnly: boolean) => {
+    if (demoActionPromise.current) {
+      throw new Error("A synthetic-data request is already in progress. Your workspace is still available; wait for its status before trying again.");
     }
-    const result = await api<{ demo_count: number }>("/api/demo/reset", { method: "POST", headers: { "X-Spendwise-Owner": ownerId }, body: { confirm: true } });
-    await refreshSnapshot();
-    return result.demo_count;
+    const task = Promise.resolve().then(async () => {
+      setDemoAction({ phase: "loading", message: clearOnly
+        ? "Clearing synthetic records. You can continue using Spendwise while this finishes."
+        : "Loading sample transactions and budgets. This may take a few seconds; you can continue using Spendwise while it finishes." });
+      try {
+        if (offlineOnly || !navigator.onLine) throw new Error("Synthetic demo actions require a connection.");
+        if ((await readPartition(ownerId)).operations.length) throw new Error("Sync or resolve pending edits before changing synthetic demo rows.");
+        let count: number;
+        if (clearOnly) {
+          const result = await api<{ deleted: number }>("/api/demo", { method: "DELETE", headers: { "X-Spendwise-Owner": ownerId }, body: { confirm: true } });
+          count = result.deleted;
+        } else {
+          const result = await api<{ demo_count: number }>("/api/demo/reset", { method: "POST", headers: { "X-Spendwise-Owner": ownerId }, body: { confirm: true } });
+          count = result.demo_count;
+        }
+        await refreshSnapshot();
+        setDemoAction({ phase: "success", message: clearOnly
+          ? `${count} synthetic rows cleared. Your ordinary records remain unchanged.`
+          : `${count} sample transaction rows loaded. Overview and Ask Spendwise now use these saved records. Personal records stay unchanged; totals include both until you clear samples.` });
+        return count;
+      } catch (error) {
+        setDemoAction({ phase: "error", message: error instanceof Error ? error.message : "The synthetic-data request could not be completed." });
+        throw error;
+      } finally {
+        if (demoActionPromise.current === task) demoActionPromise.current = null;
+      }
+    });
+    demoActionPromise.current = task;
+    return task;
   }, [ownerId, offlineOnly, refreshSnapshot]);
 
   const projected = partition ? projectPartition(partition) : { snapshot: null, transactions: [], budgets: [] };
@@ -413,6 +442,7 @@ function WorkspaceProviderForOwner({
     setPeriod,
     syncStatus,
     syncError,
+    demoAction,
     lastSyncedAt: partition?.snapshot?.synced_at || null,
     refreshSnapshot,
     syncNow: syncAndRefresh,
@@ -429,7 +459,7 @@ function WorkspaceProviderForOwner({
     refreshAnalysis,
     askAssistant,
     resetDemo,
-  }), [ownerId, offlineOnly, online, ready, partition, projected.snapshot, projected.transactions, projected.budgets, period, syncStatus, syncError, refreshSnapshot, syncAndRefresh, addTransaction, updateTransaction, deleteTransaction, addBudget, updateBudgetLimit, deleteBudget, retryOperation, useServerConflict, saveConflictAsNew, restoreSnapshot, refreshAnalysis, askAssistant, resetDemo]);
+  }), [ownerId, offlineOnly, online, ready, partition, projected.snapshot, projected.transactions, projected.budgets, period, syncStatus, syncError, demoAction, refreshSnapshot, syncAndRefresh, addTransaction, updateTransaction, deleteTransaction, addBudget, updateBudgetLimit, deleteBudget, retryOperation, useServerConflict, saveConflictAsNew, restoreSnapshot, refreshAnalysis, askAssistant, resetDemo]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

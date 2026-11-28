@@ -17,6 +17,16 @@ test("Overview offers confirmed sample loading, with pending edits and mixed tot
   assert.match(sample, /SAMPLE WORKSPACE/);
 });
 
+test("sample confirmation releases navigation immediately and keeps progress/errors in workspace state", () => {
+  const workspace = readFileSync(new URL("./workspace-context.tsx", import.meta.url), "utf8");
+  assert.match(sample, /setConfirmOpen\(false\);[\s\S]*await workspace\.resetDemo\(false\)/);
+  assert.match(sample, /workspace\.demoAction\?\.phase === "loading"/);
+  assert.match(sample, /Loading samples…/);
+  assert.match(sample, /role=\{workspace\.demoAction\.phase === "error" \? "alert" : "status"\}/);
+  assert.match(workspace, /if \(demoActionPromise\.current\)/);
+  assert.match(workspace, /if \(demoActionPromise\.current === task\) demoActionPromise\.current = null/);
+});
+
 test("Public fictional preview computes net and budget remaining without loading private records", () => {
   assert.match(landing, /sampleIncomePaise - sampleExpensesPaise/);
   assert.match(landing, /sampleBudgetPaise - sampleExpensesPaise/);

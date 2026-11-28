@@ -497,6 +497,11 @@ a { color: inherit; text-decoration: none; }
 .demo-budget-strip > div { min-width: 0; }
 .demo-budget-strip strong { color: #51483b; font-size: 11px; font-weight: 600; }
 .demo-budget-strip p { margin: 4px 0 0; color: #7e7668; font-size: 9px; line-height: 1.5; }
+.demo-action-status { display: flex; align-items: flex-start; gap: 6px; padding: 7px 9px; border: 1px solid #dfe8de; border-radius: 6px; color: #4e6d59 !important; background: #f0f6ef; }
+.demo-action-error { color: #a83d38 !important; border-color: #eed1ce; background: #fff2f0; }
+.demo-action-spinner { flex: 0 0 auto; animation: demo-action-spin 1s linear infinite; }
+@keyframes demo-action-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .demo-action-spinner { animation: none; } }
 .demo-budget-strip button { flex: 0 0 auto; }
 .demo-budget-strip button[data-variant="default"], .budget-action-buttons button:not([data-variant="outline"]):not([data-variant="secondary"]):not([data-variant="ghost"]):not([data-variant="link"]) { color: #fff; }
 .sample-badge { display: inline-flex; min-height: 18px; align-items: center; padding: 2px 7px; color: #956a3d; background: #f8f0e4; border: 1px solid #ebddc8; border-radius: 20px; font: 600 8px var(--font-mono); letter-spacing: .04em; white-space: nowrap; }

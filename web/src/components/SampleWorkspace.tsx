@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, LoaderCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -9,13 +9,16 @@ import { monthKey } from "@/lib/money";
 export function SampleWorkspace() {
   const workspace = useWorkspace();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const sampleCount = workspace.transactions.filter((row) => row.is_demo).length;
-  const disabled = !workspace.online || workspace.offlineOnly || workspace.pendingOperations.length > 0;
+  const disabled = !workspace.online || workspace.offlineOnly || workspace.pendingOperations.length > 0 || workspace.demoAction?.phase === "loading";
   const loadSamples = async () => {
-    const count = await workspace.resetDemo(false);
-    workspace.setPeriod(monthKey());
-    setNotice(`${count} synthetic transaction rows loaded. Overview and Ask Spendwise now use these saved records. Personal records stay unchanged; totals include both until you clear samples.`);
+    setConfirmOpen(false);
+    try {
+      await workspace.resetDemo(false);
+      workspace.setPeriod(monthKey());
+    } catch {
+      // Shared workspace status persists if the user navigates while this request finishes.
+    }
   };
 
   return <>
@@ -26,10 +29,16 @@ export function SampleWorkspace() {
         <p>Load seven months of fictional ₹65,000 monthly salary, groceries, rent, travel, bills and budgets. The cards below calculate income, expenses and net flow—not a bank balance. The agent queries the same saved records.</p>
         {sampleCount > 0 && <p><strong>{sampleCount} sample transactions are included in this account’s totals.</strong> <Link to="/account">Clear synthetic rows in Account &amp; Data</Link> when finished.</p>}
         {disabled && <p>Connect and sync or resolve pending edits before loading samples.</p>}
-        {notice && <p className="inline-success" role="status">{notice}</p>}
+        {workspace.demoAction && <p className={`demo-action-status demo-action-${workspace.demoAction.phase}`} role={workspace.demoAction.phase === "error" ? "alert" : "status"} aria-live={workspace.demoAction.phase === "error" ? "assertive" : "polite"}>
+          {workspace.demoAction.phase === "loading" && <LoaderCircle size={14} aria-hidden="true" className="demo-action-spinner" />}
+          {workspace.demoAction.message}
+        </p>}
       </div>
       <div className="sample-workspace-actions">
-        <Button variant="outline" disabled={disabled} onClick={() => setConfirmOpen(true)}><FlaskConical size={16} />{sampleCount ? "Reload sample workspace" : "Load sample workspace"}</Button>
+        <Button variant="outline" disabled={disabled} onClick={() => setConfirmOpen(true)}>
+          {workspace.demoAction?.phase === "loading" ? <LoaderCircle size={16} aria-hidden="true" className="demo-action-spinner" /> : <FlaskConical size={16} />}
+          {workspace.demoAction?.phase === "loading" ? "Loading samples…" : sampleCount ? "Reload sample workspace" : "Load sample workspace"}
+        </Button>
         {sampleCount > 0 && <Link className="text-link" to="/assistant">Ask about these records</Link>}
       </div>
     </section>

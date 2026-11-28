@@ -37,7 +37,7 @@ const evidence = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   status: 'RUNNING',
-  scope: 'Fictional synthetic workspace only; one-shot browser test on loopback.',
+  scope: 'Fictional synthetic workspace only; loopback browser test with a controlled 6.5-second delay before forwarding the sample reset to its real disposable backend.',
   fixture: {
     database: 'Unique temporary SQLite file; explicit DATABASE_URL; removed after run.',
     identity: 'test-only synthetic-mockup account',
@@ -50,7 +50,7 @@ const evidence = {
   agent: {},
   responsive: {},
   landing: {},
-  api: { observed: [], authMeMockSuccesses: 0 },
+  api: { observed: [], authMeMockSuccesses: 0, simulatedDemoResponseDelayMs: 0 },
   screenshots: {},
   checks,
 };
@@ -174,6 +174,13 @@ async function main() {
       evidence.api.authMeMockSuccesses += 1;
       await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Cache-Control': 'no-store' }, body: JSON.stringify({ user: { id: OWNER_ID, name: 'Synthetic PWA test workspace' }, durable_storage: false }) });
     });
+    await accountContext.route('**/api/demo/reset', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      const delay = 6500;
+      evidence.api.simulatedDemoResponseDelayMs = delay;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      await route.continue();
+    });
     const page = await accountContext.newPage();
     page.on('request', (request) => {
       let url;
@@ -211,7 +218,23 @@ async function main() {
 
     await page.getByRole('button', { name: 'Load sample workspace', exact: true }).click();
     await confirmationDialog.getByRole('button', { name: 'Load sample workspace', exact: true }).click();
-    await page.getByText(/synthetic transaction rows loaded\./i).waitFor({ timeout: 15000 });
+    const loadingDialogReleased = await confirmationDialog.waitFor({ state: 'hidden', timeout: 1500 }).then(() => true).catch(() => false);
+    check('confirmation_closes_before_slow_sample_response', loadingDialogReleased, 'The confirmation releases its modal overlay immediately while the backend sample request is deliberately delayed for 6.5 seconds.');
+    await page.getByText(/Loading sample transactions and budgets/i).waitFor({ timeout: 1500 });
+    await page.getByRole('link', { name: 'Transactions', exact: true }).click();
+    await page.getByRole('heading', { name: 'Transactions', exact: true }).waitFor({ timeout: 2000 });
+    check('workspace_navigation_works_during_slow_load', (new URL(page.url())).pathname === '/transactions', 'The user can navigate into Transactions while the confirmed server request is still in flight.');
+    await page.getByRole('link', { name: 'Overview', exact: true }).click();
+    await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor({ timeout: 2000 });
+    const loadingButton = page.getByRole('button', { name: 'Loading samples…', exact: true });
+    await loadingButton.waitFor({ timeout: 2000 });
+    check('in_flight_status_survives_route_change', await page.getByText(/Loading sample transactions and budgets/i).isVisible(), 'Returning to Overview keeps the shared progress visible while the delayed request remains pending.');
+    const progressPath = path.join(ARTIFACT_DIR, '06-sample-load-progress.png');
+    await page.screenshot({ path: progressPath, fullPage: false, animations: 'disabled' });
+    evidence.screenshots.nonBlockingSampleProgress = progressPath;
+    await page.getByText(/sample transaction rows loaded\./i).waitFor({ timeout: 15000 });
+    const resetRequestCount = evidence.api.observed.filter((item) => item.method === 'POST' && item.path === '/api/demo/reset').length;
+    check('single_sample_reset_request_during_slow_load', resetRequestCount === 1, 'One confirmed click produces only one backend sample-reset request while the operation is pending.');
     await page.getByText(/sample transactions are included in this account’s totals/i).waitFor({ timeout: 10000 });
     const snapshot = await getRealJson('/api/sync');
     const activeSamples = (snapshot.transactions || []).filter((row) => row.is_demo && !row.is_deleted);

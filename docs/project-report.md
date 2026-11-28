@@ -89,6 +89,8 @@ Open Preview, sign in, then use **Overview → Load sample workspace → confirm
 
 Loading is blocked offline or while pending local edits exist. It replaces only existing synthetic rows, preserves ordinary records and skips matching personal budgets. Samples participate in normal totals alongside any personal rows until **Account & Data → Clear synthetic rows → confirm**. Editing a sample into an ordinary record removes its demo marker, so it is subsequently preserved. Startup/login do not silently seed samples.
 
+After confirmation, the dialog closes immediately instead of holding a modal overlay until saving and refreshing finish. A shared loading status remains available across page navigation, then shows success or an error. Repeat sample actions stay disabled while the request is pending; existing totals update only after the saved records are received.
+
 For a **clean synthetic-only November 2026 example**, calculated from the actual seed:
 
 | Figure | Amount | Meaning |
@@ -123,9 +125,9 @@ Browser cache eviction can remove local records or unsynced edits. Browser data 
 
 ## 8. Tests and current screenshots
 
-The latest full suites pass **81 backend tests** and **19 frontend tests**. TypeScript checks, CLI Pyright (zero errors/warnings), Python compilation, dependency check, production build, generated worker syntax and Git whitespace checks pass. One upstream Starlette/AnyIO deprecation warning remains. New tests cover earnings/net arithmetic, negative flow, sample-to-agent agreement, simultaneous first-account creation and safe/public sample UI boundaries.
+The latest full suites pass **81 backend tests** and **20 frontend tests**. TypeScript checks, CLI Pyright (zero errors/warnings), Python compilation, dependency check, production build, generated worker syntax and Git whitespace checks pass. One upstream Starlette/AnyIO deprecation warning remains. New tests cover earnings/net arithmetic, negative flow, sample-to-agent agreement, simultaneous first-account creation, safe/public sample UI boundaries and immediate modal dismissal with persistent progress.
 
-Earlier real-worker offline validation passed 17 runtime checks with two installation-platform caveats: cached shell/assets, explicit private offline continuation, failed offline financial fetch, retained queued edit and one successful reconnect sync. The earlier build cached 42 assets; the updated sample UI's build emits and precaches all 45 assets. The original offline receipt is evidence for its recorded build, not an assertion that every later artifact was rerun identically.
+Earlier real-worker offline validation passed 17 runtime checks with two installation-platform caveats: cached shell/assets, explicit private offline continuation, failed offline financial fetch, retained queued edit and one successful reconnect sync. The earlier build cached 42 assets; the updated sample UI's build emits and precaches all 46 assets. The original offline receipt is evidence for its recorded build, not an assertion that every later artifact was rerun identically.
 
 Current requested mockups are captured against a disposable SQLite backend with synthetic-only identity; financial/demo/agent endpoints run against that fixture. They are not photos of the student's account or physical-phone installation evidence. Do not substitute old version-one screenshots for the current submission. Refer to the accompanying current screenshot folder and its receipt for actual interaction outcomes; full limits remain in `docs/test-results.md`.
 
@@ -145,7 +147,7 @@ Physical phone installation, full real-OAuth/browser-cookie coverage, published 
 
 ## Appendix — Current working-application evidence
 
-The focused sample-workspace browser harness passed **19 checks with no failures** on the current build. It verified a genuinely empty fixture, Cancel creating no records, confirmed sample insertion, all four Overview totals matching real API records, 320px/390px widths without horizontal overflow, a scrolled phone view with all four financial figures visible, the real net-flow agent answer/trace and saved question history. Only online `GET /api/auth/me` was fulfilled for the synthetic fixture identity; sync, sample reset and agent endpoints ran on the real isolated backend. Service workers were blocked for these online screenshots, so these checks are separate from the earlier real-worker offline suite.
+The focused sample-workspace browser harness passed **23 checks with no failures** on the current build. Alongside the empty fixture, Cancel behavior, saved-data totals, responsive layout and grounded agent checks, it delayed forwarding the sample-reset request for 6.5 seconds and verified the confirmation closed before the server response, navigation still worked, progress persisted after a route change and only one reset request was sent. After the controlled wait, the request reached the real isolated backend and completed normally. Only online `GET /api/auth/me` was fulfilled for the synthetic fixture identity; sync, sample reset and agent endpoints ran against disposable SQLite. Service workers were blocked for these online checks, which are separate from the earlier real-worker offline suite and do not measure production database latency.
 
 ### A. Overview — saved fictional records
 
@@ -158,3 +160,9 @@ The focused sample-workspace browser harness passed **19 checks with no failures
 ![Current Ask Spendwise net-flow answer and expanded understand-plan-execute-verify-respond trace](screenshots/cia3-demo/03-agent-net-flow.png)
 
 *The answer exposes `calculate_monthly_summary` and distinguishes recorded net flow from bank funds. Phone and landing-page screenshots are also included in `docs/screenshots/cia3-demo/`; `checks.json` records the exact observed outcomes.*
+
+### C. Sample loading — usable while the request is pending
+
+![Overview remains accessible with shared loading progress and no modal overlay](screenshots/cia3-demo/06-sample-load-progress.png)
+
+*Captured after navigating to Transactions and back during a controlled 6.5-second request delay. The confirmation is already dismissed, navigation remains visible, and figures have not yet been replaced by sample totals. This isolated reproduction does not measure production latency.*

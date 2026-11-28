@@ -7,9 +7,9 @@ This section supersedes the historical storage and browser limitations recorded 
 | Check | Latest observed result |
 | --- | --- |
 | Full backend suite | **81 passed**, one upstream Starlette/AnyIO deprecation warning |
-| Full frontend suite | **19 passed**, zero failed/skipped |
+| Full frontend suite | **20 passed**, zero failed/skipped |
 | TypeScript, CLI Pyright, build, compilation, dependencies, worker syntax, Git whitespace | Passed; Pyright **0 errors / 0 warnings** |
-| Real service-worker offline/reconnect harness | Prior build: **17 checks passed**, 2 informational installation-platform caveats, zero failures; current 45-asset precache statically validated |
+| Real service-worker offline/reconnect harness | Prior build: **17 checks passed**, 2 informational installation-platform caveats, zero failures; current 46-asset precache statically validated |
 | Managed database and genuine development-process restart | Verified TLS, schema/readiness, durable-storage flag, exact marker read-back and cleanup passed |
 | Physical phone install / actual published redeploy | **Not verified**; publication permission remains pending |
 
@@ -105,7 +105,7 @@ The automated origin was HTTP localhost, which Chromium treats as a secure conte
 
 ## Complete sample workspace and CIA-3 review — 29 November 2026
 
-The full suites now pass **81 backend tests in 9.44 seconds** and **19 frontend tests**. TypeScript, CLI Pyright (zero errors/warnings), compilation, dependency check, production build, worker syntax and Git whitespace checks pass. The generated current worker includes all **45 emitted hashed assets**. The earlier 42-asset offline/browser receipt remains evidence of its recorded build, not a newly rerun physical-install claim.
+The full suites now pass **81 backend tests** and **20 frontend tests**. TypeScript, CLI Pyright (zero errors/warnings), compilation, dependency check, production build, worker syntax and Git whitespace checks pass. The generated current worker includes all **46 emitted hashed assets**. The earlier 42-asset offline/browser receipt remains evidence of its recorded build, not a newly rerun physical-install claim.
 
 New coverage verifies recorded earnings/expenses/net flow with paise precision, negative net flow with a bank-balance caveat, and agreement between confirmed sample rows, dashboard totals and the same account's agent output. Two frontend source regressions cover confirmation/central pending-edit guards, synthetic/mixed-total copy and public preview independence from private financial APIs. A deterministic concurrent-first-gateway-login regression reproduces the duplicate-account race seen in the managed server log; the fix rolls back the competing insert and reads the already-created verified account without overwriting it. Tests remain isolated SQLite; no personal managed financial rows were inserted or reset by validation.
 
@@ -115,6 +115,6 @@ CIA-3.pdf page 1 was reviewed directly along with the separate pasted proposal, 
 
 ### Current synthetic sample UI receipt
 
-`tools/verify_sample.cjs` passed **19 focused browser checks**, zero failures, on the current production frontend build. The receipt is `docs/screenshots/cia3-demo/checks.json`. It verifies an empty account, explicit confirmation, Cancel inserting zero records, real `/api/demo/reset` → `/api/sync` totals, 320px/390px fit, all four financial cards visibly inside the scrolled phone viewport, a real `/api/agent/query` net-flow answer with monthly-summary tool trace, and saved account history. Income/expense/net/budget-left are respectively ₹65,000 / ₹28,469 / ₹36,531 / ₹7,531 for the clean November fixture. Captures include settled Overview charts, the initial phone entry view, the scrolled phone figures, the actual agent answer and the labelled public landing.
+`tools/verify_sample.cjs` passed **23 focused browser checks**, zero failures, on the current production frontend build. The receipt is `docs/screenshots/cia3-demo/checks.json`. In addition to the empty account, explicit confirmation, Cancel behavior, real `/api/demo/reset` → `/api/sync` totals, responsive layouts, phone financial cards and grounded agent/tool trace, the harness deliberately delayed forwarding the sample-reset request by 6.5 seconds. While that real synthetic SQLite API call was pending, confirmation dismissed immediately, navigation to Transactions and back worked, progress remained visible and one confirmed click produced exactly one server request. It then completed normally. Income/expense/net/budget-left are respectively ₹65,000 / ₹28,469 / ₹36,531 / ₹7,531 for the clean November fixture. This is a controlled UI-delay reproduction, not a measurement of production managed-database latency.
 
 Only online `GET /api/auth/me` is mocked to establish the test-only identity. Financial, sync and agent APIs are not mocked. The fixture uses an explicit unique temporary SQLite file and test-only project/JWT secret; its process/browser are terminated and its database removed. Service workers are blocked in this focused online harness. This result does not supersede the separate prior real-worker offline evidence or prove a physical install, actual production OAuth flow, shared-MySQL concurrency beyond its recorded checks, or published redeploy. Managed backend HTTP readiness returned 200 after the current supported restart.

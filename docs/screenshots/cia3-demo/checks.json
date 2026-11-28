@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T19:25:47.746Z",
+  "generatedAt": "2026-11-28T19:51:38.117Z",
   "status": "PASS",
-  "scope": "Fictional synthetic workspace only; one-shot browser test on loopback.",
+  "scope": "Fictional synthetic workspace only; loopback browser test with a controlled 6.5-second delay before forwarding the sample reset to its real disposable backend.",
   "fixture": {
     "database": "Unique temporary SQLite file; explicit DATABASE_URL; removed after run.",
     "identity": "test-only synthetic-mockup account",
@@ -14,7 +14,7 @@
     "node": "v22.23.4",
     "pythonExecutable": "/home/ubuntu/spendwise/.venv/bin/python",
     "chromiumExecutable": "/usr/bin/chromium",
-    "origin": "http://localhost:37913",
+    "origin": "http://localhost:39985",
     "serviceWorkers": "blocked for deterministic online UI screenshots only",
     "playwrightModule": "/tmp/spendwise-visual-tools",
     "chromiumVersion": "Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS"
@@ -98,6 +98,14 @@
       },
       {
         "method": "GET",
+        "path": "/api/sync"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync"
+      },
+      {
+        "method": "GET",
         "path": "/api/agent/history"
       },
       {
@@ -118,6 +126,7 @@
       }
     ],
     "authMeMockSuccesses": 1,
+    "simulatedDemoResponseDelayMs": 6500,
     "uniqueObserved": [
       "GET /api/agent/history",
       "GET /api/auth/me",
@@ -127,6 +136,7 @@
     ]
   },
   "screenshots": {
+    "nonBlockingSampleProgress": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/06-sample-load-progress.png",
     "desktopOverview": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/01-sample-overview-desktop.png",
     "phoneOverview": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/02-sample-overview-phone.png",
     "phoneFinancialFigures": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/05-phone-financial-figures.png",
@@ -190,6 +200,26 @@
       "evidence": {
         "visibleTransactions": 0
       }
+    },
+    {
+      "name": "confirmation_closes_before_slow_sample_response",
+      "status": "PASS",
+      "detail": "The confirmation releases its modal overlay immediately while the backend sample request is deliberately delayed for 6.5 seconds."
+    },
+    {
+      "name": "workspace_navigation_works_during_slow_load",
+      "status": "PASS",
+      "detail": "The user can navigate into Transactions while the confirmed server request is still in flight."
+    },
+    {
+      "name": "in_flight_status_survives_route_change",
+      "status": "PASS",
+      "detail": "Returning to Overview keeps the shared progress visible while the delayed request remains pending."
+    },
+    {
+      "name": "single_sample_reset_request_during_slow_load",
+      "status": "PASS",
+      "detail": "One confirmed click produces only one backend sample-reset request while the operation is pending."
     },
     {
       "name": "confirmed_load_persisted_sample_rows",
@@ -375,5 +405,5 @@
       "detail": "The landing figures are a fixed public illustration; workspace figures and agent answer were verified from the real synthetic SQLite fixture. This does not access a real user account or prove production deployment behavior."
     }
   ],
-  "completedAt": "2026-11-28T19:25:59.099Z"
+  "completedAt": "2026-11-28T19:51:55.500Z"
 }

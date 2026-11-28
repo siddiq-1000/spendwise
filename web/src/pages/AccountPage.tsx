@@ -37,7 +37,6 @@ export function AccountPage() {
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [demoAction, setDemoAction] = useState<"reset" | "clear" | null>(null);
-  const [demoError, setDemoError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const pending = workspace.pendingOperations.length > 0;
   const demoCount = workspace.transactions.filter((item) => item.is_demo).length + workspace.budgets.filter((item) => item.is_demo).length;
@@ -116,12 +115,14 @@ export function AccountPage() {
 
   const runDemoAction = async () => {
     if (!demoAction) return;
-    setDemoError(null);
+    const selectedAction = demoAction;
+    setDemoAction(null);
     try {
-      const count = await workspace.resetDemo(demoAction === "clear");
-      setNotice(demoAction === "clear" ? `${count} synthetic demo rows were removed. Your ordinary records were not changed.` : `${count} synthetic demo rows are available again. Your ordinary records were preserved.`);
-      setDemoAction(null);
-    } catch (error) { setDemoError(error instanceof Error ? error.message : "The synthetic demo action failed."); throw error; }
+      const count = await workspace.resetDemo(selectedAction === "clear");
+      setNotice(selectedAction === "clear" ? `${count} synthetic demo rows were removed. Your ordinary records were not changed.` : `${count} synthetic demo rows are available again. Your ordinary records were preserved.`);
+    } catch {
+      // The workspace-level status persists while the user navigates.
+    }
   };
 
   return (
@@ -161,8 +162,8 @@ export function AccountPage() {
 
       <Card className="surface-card"><CardHeader><CardTitle><span><Smartphone size={16} />Synthetic demo data</span></CardTitle></CardHeader><CardContent className="account-card-body">
         <div className="demo-data-callout"><span className="demo-data-count">{demoCount}</span><p><strong>Illustrative server rows</strong><br />These are explicitly labelled synthetic records. Reset and clear actions do not alter your ordinary transactions or budgets.</p></div>
-        <div className="account-card-actions"><Button variant="outline" disabled={!workspace.online || workspace.offlineOnly || pending} onClick={() => setDemoAction("reset")}>{demoCount === 0 ? "Add synthetic examples" : "Reset synthetic examples"}</Button><Button variant="outline" className="delete-outline" disabled={!workspace.online || workspace.offlineOnly || pending || demoCount === 0} onClick={() => setDemoAction("clear")}><Trash2 size={14} />Clear synthetic rows</Button></div>
-        {demoError && <p className="inline-error" role="alert">{demoError}</p>}
+        <div className="account-card-actions"><Button variant="outline" disabled={!workspace.online || workspace.offlineOnly || pending || workspace.demoAction?.phase === "loading"} onClick={() => setDemoAction("reset")}>{demoCount === 0 ? "Add synthetic examples" : "Reset synthetic examples"}</Button><Button variant="outline" className="delete-outline" disabled={!workspace.online || workspace.offlineOnly || pending || demoCount === 0 || workspace.demoAction?.phase === "loading"} onClick={() => setDemoAction("clear")}><Trash2 size={14} />Clear synthetic rows</Button></div>
+        {workspace.demoAction && <p className={`demo-action-status demo-action-${workspace.demoAction.phase}`} role={workspace.demoAction.phase === "error" ? "alert" : "status"}>{workspace.demoAction.message}</p>}
         <p className="field-note">Demo actions are separate from backup restore. They require a connection and explicit confirmation.</p>
       </CardContent></Card>
 

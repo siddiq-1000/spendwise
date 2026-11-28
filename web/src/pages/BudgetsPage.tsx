@@ -84,7 +84,7 @@ export function BudgetsPage() {
   const [deleting, setDeleting] = useState<BudgetRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [demoConfirm, setDemoConfirm] = useState(false);
-  const demoDisabled = !workspace.online || workspace.offlineOnly || workspace.pendingOperations.length > 0;
+  const demoDisabled = !workspace.online || workspace.offlineOnly || workspace.pendingOperations.length > 0 || workspace.demoAction?.phase === "loading";
   const budgets = buildBudgetViews(workspace.budgets, workspace.transactions, workspace.period);
   const sumLimits = budgets.filter((item) => item.category !== "Overall").reduce((total, item) => total + item.limit_paise, 0);
   const sumSpent = budgets.filter((item) => item.category !== "Overall").reduce((total, item) => total + item.spent_paise, 0);
@@ -98,15 +98,20 @@ export function BudgetsPage() {
     setDeleting(null);
   };
   const tryDemo = async () => {
-    const count = await workspace.resetDemo(false);
-    workspace.setPeriod(monthKey());
-    setNotice(`${count} synthetic example rows loaded. Sample budgets are marked SAMPLE. Personal records were preserved; totals include both sample and personal expenses until you clear samples.`);
+    setDemoConfirm(false);
+    try {
+      const count = await workspace.resetDemo(false);
+      workspace.setPeriod(monthKey());
+      setNotice(`${count} synthetic example rows loaded. Sample budgets are marked SAMPLE. Personal records were preserved; totals include both sample and personal expenses until you clear samples.`);
+    } catch {
+      // Shared workspace status preserves progress/errors after this route changes.
+    }
   };
 
   return (
     <div className="page-stack">
       <div className="page-action-row"><p className="page-statline">Limits for {monthLabel(workspace.period)} · recorded expenses only</p><div className="budget-action-buttons"><Button variant="outline" disabled={demoDisabled} onClick={() => setDemoConfirm(true)}><FlaskConical size={16} />Try demo budget</Button><Button onClick={openNew}><CirclePlus size={16} />Add budget</Button></div></div>
-      <section className="demo-budget-strip" aria-label="Sample budget explanation"><div><strong>A quick tour, using sample records.</strong><p>Try a ₹7,500 Food limit, ₹36,000 overall limit and sample expenses. Matching personal budgets stay unchanged. Samples affect totals; <Link to="/account">clear synthetic rows in Account & Data</Link> when finished.</p>{demoDisabled && <p>Connect and sync or resolve all pending edits before loading samples.</p>}</div></section>
+      <section className="demo-budget-strip" aria-label="Sample budget explanation"><div><strong>A quick tour, using sample records.</strong><p>Try a ₹7,500 Food limit, ₹36,000 overall limit and sample expenses. Matching personal budgets stay unchanged. Samples affect totals; <Link to="/account">clear synthetic rows in Account & Data</Link> when finished.</p>{demoDisabled && workspace.demoAction?.phase !== "loading" && <p>Connect and sync or resolve all pending edits before loading samples.</p>}{workspace.demoAction && <p className={`demo-action-status demo-action-${workspace.demoAction.phase}`} role={workspace.demoAction.phase === "error" ? "alert" : "status"}>{workspace.demoAction.message}</p>}</div></section>
       {notice && <div className="inline-success"><span className="notice-mark">✓</span>{notice}</div>}
       {budgets.length > 0 && <section className="budget-summary-strip"><div><small>VISIBLE CATEGORY LIMITS</small><strong>{formatPaise(sumLimits, true)}</strong><span>Overall limits are shown separately.</span></div><div><small>SPENT AGAINST THESE LIMITS</small><strong>{formatPaise(sumSpent, true)}</strong><span>A record may also be counted in an overall limit.</span></div><div><small>ATTENTION</small><strong>{budgets.filter((item) => item.status !== "safe").length} <em>{budgets.filter((item) => item.status !== "safe").length === 1 ? "limit" : "limits"}</em></strong><span>Thresholds are labelled below.</span></div></section>}
       {budgets.length ? (
