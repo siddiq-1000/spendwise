@@ -4,7 +4,7 @@
 **Course:** BTAM531 – Artificial Intelligence  
 **Assessment:** CIA-3 practical/software development assignment  
 **Deadline in brief:** 7 December 2026  
-**Proposed project:** A local-first, Python-based expense dashboard with an explainable tool-using AI agent.
+**Project:** A local-first, Python-based expense dashboard with an explainable tool-using AI agent.
 
 ## 1. Project objective
 
@@ -44,10 +44,14 @@ The project prioritizes a dependable live demo, transparent reasoning, and ease 
 - **Backend:** Python 3.12 and FastAPI. FastAPI serves both the JSON API and the web interface, keeping local setup to one application process.
 - **UI:** Jinja templates, responsive CSS, and small vanilla-JavaScript modules. This avoids an unnecessary separate frontend build and makes the project easier to run and explain.
 - **Database:** SQLite through SQLAlchemy, appropriate for a single-user college demonstration. The database path is configurable so another database can be used later.
-- **Agent:** A small, explicit workflow graph (LangGraph if it installs cleanly in the target environment; otherwise the same graph implemented as a typed Python state machine). The core does not depend on a remote LLM or API key. A transparent natural-language intent/entity parser selects registered Python tools; the tools query and analyze actual SQLite records. The response includes the tools used and key figures so its work can be demonstrated in the viva.
-- **Analysis:** Pandas/NumPy for aggregation and scikit-learn for anomaly detection and forecasting where the sample size supports them. Simple, labelled fallbacks are used when there is too little history; the app must not imply a weak estimate is certain.
+- **Agent (delivered):** A typed Python state machine, without LangGraph or a remote LLM. A deterministic natural-language intent/entity parser selects registered read-only tools; tools query/analyze SQLite records. The answer shows the tools used, figures, verification status, and warnings.
+- **Analysis (delivered):** NumPy and scikit-learn for the implemented statistical aggregation, IsolationForest candidate screening, robust evidence checks, and calendar-aware linear regression. Labeled fallbacks/data-sufficiency warnings are used where history is limited; estimates are not presented as facts.
 - **Currency:** INR (₹) in the demo, stored as integer paise to avoid floating-point money errors. Currency formatting is centralized.
 - **Model/API costs:** The core demo is offline and has no required external model key. It can later accept an optional LLM provider, but the project should remain functional without one.
+
+### User-selected visual reference
+
+The interface was restyled from the original dark treatment toward a clean operations dashboard inspired by the supplied [Construction Management App UI/UX reference](https://dribbble.com/shots/27929051-Construction-Management-App-UI-UX). The adapted financial workspace uses a light canvas, deep navy navigation, blue charts, and warm orange progress/status accents. The reference page described progress charts, schedules, and project insights, but its embedded screenshot did not render in the available browser. This is an adaptation of its described visual language, not a pixel-identical recreation. See `design-reference.md`.
 
 ## 3. Agent behavior and workflow
 

@@ -54,3 +54,11 @@
 Implementation, source, report, screenshots, README and viva/architecture/API documentation are complete. Final automated validation: 29 tests passed; Python compilation, dependency checks and JavaScript syntax checks passed. Genuine desktop and mobile screenshot evidence is stored under docs/screenshots. See docs/test-results.md for exact evidence and limitations.
 
 The source is GitHub-ready, but the accessible GitHub repository link remains outstanding until the project owner confirms a GitHub connection and transfer succeeds. No public deployment has been performed. The application is a local single-user demonstration without authentication; only labelled synthetic data is used in shared Preview.
+
+## User-requested visual update — 28 November 2026
+
+- [x] Adapt the interface to the supplied Construction Management App UI/UX reference: bright operational workspace, deep navy navigation, blue charts, and orange progress/status accents.
+- [x] Preserve the working expense, budget, CSV, analysis, and tool-using agent flows.
+- [x] Refresh desktop/mobile screenshots and the project report for the updated interface.
+
+The exact reference image did not render in the available browser; `docs/design-reference.md` records the source and the described operations-dashboard language used for the adaptation. Final updated checks: 29 tests passed, JavaScript syntax/Python compilation/dependency checks passed. The accessible GitHub repository connection remains pending owner confirmation; no public deployment is claimed.

@@ -6,6 +6,8 @@ A Python-first expense application for **BTAM531 Artificial Intelligence, CIA-3*
 
 Record expenses/income, correct suggested categories, import CSVs, set monthly overall/category budgets, compare spending, inspect unusual transactions, estimate next-month spending, and ask the agent questions. Answers include the resolved intent, selected tools, verification status, and warnings. The core demo needs no paid model API, bank connection, or internet connection after installing dependencies.
 
+The interface's clean operations-board treatment is adapted from the user-selected [construction-management dashboard reference](https://dribbble.com/shots/27929051-Construction-Management-App-UI-UX): navy navigation, bright workspace panels, blue chart marks, and orange progress/status accents. Spendwise retains its real finance features; construction workflows are not represented as app functionality. See `docs/design-reference.md`.
+
 **This is a single-user local demonstration, not a production financial service.** It has no login or user-isolation layer. Do not expose it publicly with real financial data. Use synthetic data in shared Preview or screenshots. Suggestions are informational; forecasts are estimates, not financial guarantees.
 
 ## Quick start

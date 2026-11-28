@@ -35,14 +35,14 @@
     conversation: [], importFeedback: null
   };
   const titles = {
-    dashboard: ['Your money, in perspective.', 'A thoughtful overview of how your month is taking shape.', 'A CLEARER VIEW'],
-    transactions: ['Every transaction, in one place.', 'Search, refine, and keep your records in good order.', 'YOUR RECORDS'],
-    budgets: ['Give your spending a little structure.', 'Set a monthly limit, then follow the progress as it happens.', 'MONTHLY PLAN'],
-    assistant: ['Ask a better question about your money.', 'Clear, grounded answers from the records you choose to keep.', 'SPENDWISE ASSISTANT'],
-    insights: ['Patterns worth paying attention to.', 'Unusual activity and forward-looking estimates, with their evidence.', 'ANALYSIS']
+    dashboard: ['Monthly financial overview.', 'Monitor spending progress against your monthly plan.', 'FINANCIAL WORKSPACE'],
+    transactions: ['Transaction register.', 'Review, categorize, and reconcile every recorded transaction.', 'ACTIVITY LOG'],
+    budgets: ['Budget control.', 'Track planned limits against actual spending.', 'MONTHLY CONTROL'],
+    assistant: ['Analysis desk.', 'Ask about actuals, budget variances, and spending patterns.', 'SPENDWISE INTELLIGENCE'],
+    insights: ['Performance and exceptions.', 'Inspect unusual activity and the projected month ahead.', 'INSIGHTS REPORT']
   };
   const navLabels = { dashboard: 'Overview', transactions: 'Transactions', budgets: 'Budgets', assistant: 'Assistant', insights: 'Insights' };
-  const donutColors = ['#9ecb7e', '#b7cdb3', '#e2bd83', '#d99c85', '#9eabc4', '#c5b4d5', '#a9c3c5', '#d1d6a2', '#d7aeb2', '#819a72'];
+  const donutColors = ['#4387c0', '#ed9b3b', '#4e9b80', '#da735a', '#7e78b4', '#27a0a8', '#c56b98', '#8e9845', '#607994', '#a77c50'];
 
   function normalizePage(value) {
     const clean = String(value || 'dashboard').replace(/^\/+|\/+$/g, '');
@@ -249,7 +249,7 @@
     const svg = svgEl('svg', { viewBox: `0 0 ${width} ${h}`, role: 'img', 'aria-label': 'Monthly expenses and income trend' });
     const defs = svgEl('defs');
     const gradient = svgEl('linearGradient', { id: 'chartFill', x1: '0', x2: '0', y1: '0', y2: '1' });
-    gradient.append(svgEl('stop', { offset: '0%', 'stop-color': '#b8ed93', 'stop-opacity': '.32' }), svgEl('stop', { offset: '100%', 'stop-color': '#b8ed93', 'stop-opacity': '0' }));
+    gradient.append(svgEl('stop', { offset: '0%', 'stop-color': '#4787c3', 'stop-opacity': '.32' }), svgEl('stop', { offset: '100%', 'stop-color': '#4787c3', 'stop-opacity': '0' }));
     defs.append(gradient); svg.append(defs);
     for (let i = 0; i <= 3; i += 1) {
       const value = upper * (1 - i / 3), gy = top + chartH * i / 3;
