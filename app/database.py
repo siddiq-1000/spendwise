@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import ssl
 from datetime import date
 from pathlib import Path
 from typing import Callable
@@ -37,6 +39,23 @@ def make_engine(url: str, *, testing: bool = False) -> Engine:
 
         return engine
     kwargs.update(pool_recycle=240, pool_timeout=15)
+    connection_url = make_url(url)
+    if connection_url.drivername == "mysql+pymysql" and "ssl" in connection_url.query:
+        # Managed DSNs encode mysql2 TLS options as JSON; PyMySQL needs an SSLContext.
+        # Never remove TLS or silently accept an unverified connection.
+        try:
+            tls_value = connection_url.query["ssl"]
+            if not isinstance(tls_value, str):
+                raise ValueError("Repeated MySQL TLS options are unsupported.")
+            tls_options = json.loads(tls_value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("The MySQL TLS option must be a verified JSON object.") from exc
+        if (not isinstance(tls_options, dict)
+                or set(tls_options) - {"rejectUnauthorized"}
+                or tls_options.get("rejectUnauthorized", True) is not True):
+            raise ValueError("Unsupported MySQL TLS options; certificate verification is required.")
+        kwargs["connect_args"] = {"ssl": ssl.create_default_context()}
+        return create_engine(connection_url.difference_update_query(["ssl"]), **kwargs)
     return create_engine(url, **kwargs)
 
 

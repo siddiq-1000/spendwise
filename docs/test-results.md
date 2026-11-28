@@ -1,5 +1,20 @@
 # Spendwise 2 validation evidence
 
+## Current result — 29 November 2026 (28 November UTC)
+
+This section supersedes the historical storage and browser limitations recorded in earlier sections below. The backend now uses the PWA project's managed MySQL-compatible database over verified TLS. The native Mobile project's separate storage remains independent. Automatic publication is still off, and no published deployment exists yet.
+
+| Check | Latest observed result |
+| --- | --- |
+| Full backend suite | **74 passed**, one upstream Starlette/AnyIO deprecation warning |
+| Full frontend suite | **17 passed**, zero failed/skipped |
+| TypeScript, CLI Pyright, build, compilation, dependencies, worker syntax, Git whitespace | Passed; Pyright **0 errors / 0 warnings** |
+| Real service-worker offline/reconnect harness | **17 checks passed**, 2 informational installation-platform caveats, zero failures |
+| Managed database and genuine development-process restart | Verified TLS, schema/readiness, durable-storage flag, exact marker read-back and cleanup passed |
+| Physical phone install / actual published redeploy | **Not verified**; publication permission remains pending |
+
+Detailed current evidence and boundaries are in the final section, “Full-suite, real-worker offline and managed durability verification.” Earlier counts, screenshots and disabled-storage statements describe their own historical checkpoints, not this current result.
+
 Validated on 28 November 2026 in the Ubuntu sandbox with Python 3.12, Node 22.23.4 and pnpm 11.25.0. Backend tests use isolated temporary SQLite databases and test-only dependency injection; they never bypass runtime authentication or write the shared managed database.
 
 ## Automated checks
@@ -47,3 +62,43 @@ A read-only independent reviewer traced the new navigation, history, demo and us
 The user requested mockups and reported a navigation defect, so a finite Playwright/Chromium harness rendered the built application with **synthetic-only temporary SQLite and test-only identity injection**. Only `/api/auth/me` was mocked; transaction, demo, analysis, history and sync routes ran against the isolated backend. No real account database or managed shared database was changed. Its nine interaction checks pass: six browser top destinations/no installed bubble; transaction shortcut; confirmed demo/Cancel/SAMPLE labels; real agent answer/saved history/reload/explicit rerun; history hiding offline; simulated installed menu without backdrop/scroll lock and Escape/outside/destination close plus Escape focus; browser navigation and no page overflow at 320, 360, 390, 768, 1024 and 1440px; receiving-browser manual snapshot refresh; no JavaScript page errors. The receipt is `docs/screenshots/pwa-navigation/checks.json` and eleven new UI captures are in that directory. They supersede the no-browser claim only for this update, not the older checkpoints.
 
 The final confirmation-time demo guard rechecks browser connectivity and the persisted account outbox, including edits from another tab. The mockup harness was not an OAuth test, actual PWA installation, native binary/device test, receipt OCR test, LLM test or durable-storage verification. Managed PWA storage remains disabled while the separate explicit provisioning question is pending. Automatic publishing remains off; a saved checkpoint is not a published app.
+
+## Full-suite, real-worker offline and managed durability verification
+
+Validated 28 November 2026 UTC / 29 November local. The existing latest backend/frontend report was reviewed against a fresh full run before infrastructure changes: 70 backend and 17 frontend tests passed. A read-only independent reviewer confirmed the report counts and inspected account scoping, startup, sync and recovery portability; source review alone did not establish a live managed connection.
+
+### Full suites and diagnostics
+
+After adding four managed-TLS regressions, the full backend suite passed **74 tests in 8.99 seconds**. The full frontend suite passed **17 tests**, with zero failures or skipped tests. Backend output is retained in [`validation/backend-tests.txt`](validation/backend-tests.txt), frontend output in [`validation/frontend-tests.txt`](validation/frontend-tests.txt). The only pytest warning is the upstream Starlette TestClient use of AnyIO's deprecated `BlockingPortal` alias. No application failure was suppressed.
+
+TypeScript checking, CLI Pyright (zero errors/warnings), Python compilation, dependency check, production Vite build, generated worker syntax and `git diff --check` passed. A Pyright union-type diagnostic in the new URL adapter was corrected by explicitly rejecting repeated/non-string TLS query options; its four targeted tests passed again. The generated precache matches all **42 emitted assets**, with no unresolved build placeholders. These suites use isolated SQLite and do not constitute full MySQL financial-API or real OAuth/browser-cookie end-to-end coverage.
+
+### Managed database startup and restart
+
+The user's explicit durable-storage request enabled `features.database:true` while preserving `server:true` and `publishing.auto_publish:false`. Runtime environment attachment was confirmed without printing the DSN. Initial startup exposed a real compatibility defect: the managed DSN encodes MySQL2-style `ssl={"rejectUnauthorized":true}`, while PyMySQL expects an SSL context. The adapter now removes only that encoded driver option and supplies `ssl.create_default_context()` with certificate and hostname verification enabled. Unsupported/insecure JSON options fail closed. TLS was not disabled as a workaround. Pool pre-ping, 240-second recycling and a 15-second pool timeout remain enabled.
+
+A live managed connection succeeded against `8.0.11-TiDB-v8.5.3-serverless`; `Ssl_cipher` was nonempty. Additive startup created the account-scoped schema and existing schema metadata marker, without demo seeding or SQLite/legacy migration. Both internal and HTTPS Preview readiness returned HTTP 200; logged-out `/api/auth/me` reported `user:null` and `durable_storage:true`. The managed database had zero account, transaction and budget rows after validation.
+
+One randomly named, explicitly synthetic `app_meta` marker was committed. The platform-managed development server was then replaced: process **34882 / generation 6** became **35575 / generation 7**. A new SQLAlchemy process read back the exact marker value after startup. Cleanup deleted only that exact synthetic key plus expected value, verified its absence, and left personal/legacy rows untouched. The receipt is [`validation/storage-checks.json`](validation/storage-checks.json); the narrowly scoped reproducible probe is `tools/verify_storage.py`. The staged SQLite file and a private integrity-checked recovery copy remain outside migration; the copy is outside Git and was not uploaded.
+
+**This proves persistence across a genuine development-process restart, not a published-container redeploy or disaster recovery.** Project deployment status was `not_deployed`. A separate question requested permission to publish privately and perform a real redeploy; no approval was received during this run, so publication was not performed. Managed database storage is external to the container and intended to survive redeploys, but an actual published rollout is not represented as a completed test. Provider backup retention and restore procedures were not tested.
+
+### Real service-worker and installation-flow checks
+
+The live HTTPS Preview was inspected without any account/financial writes: application-owned manifest HTTP 200, correct icon response types, secure browser context, activated root-scope service worker controlling the page, and 42 cached assets. On Chrome 156 the app's genuine Add to home screen button was visible and clicked. Native browser confirmation and OS installation were not observed or accepted. This evidence is retained in [`validation/https-pwa-checks.json`](validation/https-pwa-checks.json).
+
+A separate finite Playwright/Chromium harness used a disposable SQLite database, synthetic-only identity and the real production worker with service workers **allowed**. Only online `/api/auth/me` was mocked; offline auth was rejected, while financial/snapshot/sync routes used the real isolated backend. The receipt reports **17 PASS checks, 2 INFO platform caveats and no failures**:
+
+| Runtime behavior | Evidence |
+| --- | --- |
+| Manifest and icons | Root scope/start URL, standalone display, no parse errors, actual 192×192 and 512×512 PNG dimensions |
+| Registration/precache | Activated worker controls the page; root shell and all 42/42 exact hashed JS/CSS/font assets cached |
+| Private/API boundaries | No API/OAuth/identity cache keys; direct financial fetch rejects offline; private deep navigation requires explicit cached-account continuation |
+| Offline reload | `/transactions` returns cached shell; stylesheet, Inter font, JavaScript and lazy Transactions chunk served by the worker |
+| Local persistence | A synthetic edit and its queued operation survive another offline reload |
+| Reconnection | Exactly one successful real `POST /api/sync`; outbox clears, with one matching edited row and one applied receipt in temporary SQLite |
+| iOS installation help | The Add to Home Screen instruction dialog opens under iPhone UA/viewport emulation; not a Safari/device install |
+
+The complete receipt is [`validation/pwa-checks.json`](validation/pwa-checks.json), with repeat instructions and caveats in [`validation/pwa-test-notes.md`](validation/pwa-test-notes.md). Evidence captures are [`validation/pwa-offline-transactions.png`](validation/pwa-offline-transactions.png) and [`validation/pwa-install-ios-emulated.png`](validation/pwa-install-ios-emulated.png). The fixture/browser were terminated and the temporary database removed. No managed financial rows were used for these browser tests.
+
+The automated origin was HTTP localhost, which Chromium treats as a secure context; it does not certify production TLS or cookie behavior. Its fresh incognito context reported `in-incognito` and emitted no native `beforeinstallprompt`, recorded as INFO rather than a false installation pass. The temporary fixture cookie is non-Secure; production cookie attributes were not replaced. These checks, plus the separate real HTTPS worker/button evidence, still do not establish a physical Android/iPhone install, native app binary, real OAuth session or published redeploy. This deliverable remains the PWA, distinct from the separate native Mobile project.

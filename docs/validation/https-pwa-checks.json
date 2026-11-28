@@ -1,0 +1,76 @@
+{
+  "caches": [
+    {
+      "keys": 1,
+      "name": "spendwise-shell-mx0rj4ib"
+    },
+    {
+      "keys": 42,
+      "name": "spendwise-assets-mx0rj4ib"
+    },
+    {
+      "keys": 1,
+      "name": "spendwise-shell-mx0rqcot"
+    },
+    {
+      "keys": 42,
+      "name": "spendwise-assets-mx0rqcot"
+    }
+  ],
+  "displayModeStandalone": false,
+  "icons": [
+    {
+      "ok": true,
+      "size": 707,
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "ok": true,
+      "size": 2286,
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "installButtonVisible": true,
+  "manifest": {
+    "display": "standalone",
+    "display_override": [
+      "standalone",
+      "minimal-ui"
+    ],
+    "icons": [
+      {
+        "purpose": "any",
+        "sizes": "192x192",
+        "src": "/icons/icon-192.png",
+        "type": "image/png"
+      },
+      {
+        "purpose": "any maskable",
+        "sizes": "512x512",
+        "src": "/icons/icon-512.png",
+        "type": "image/png"
+      }
+    ],
+    "id": "/",
+    "scope": "/",
+    "start_url": "/"
+  },
+  "manifestStatus": 200,
+  "origin": "https://8328-iysumrhby2crebuu93gak-da88ab50.sg2.manus.computer",
+  "secure": true,
+  "serviceWorker": {
+    "controlled": true,
+    "scope": "https://8328-iysumrhby2crebuu93gak-da88ab50.sg2.manus.computer/",
+    "scriptURL": "https://8328-iysumrhby2crebuu93gak-da88ab50.sg2.manus.computer/sw.js",
+    "state": "activated",
+    "supported": true
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36; Manus-User/1.0",
+  "verified_at_utc": "2026-11-28T18:56:25Z",
+  "install_button_clicked": true,
+  "native_confirmation_observed": false,
+  "physical_device_install_verified": false,
+  "scope": "Live HTTPS Preview with real manifest/worker; no account or financial writes. Browser UI click observed, not OS installation."
+}

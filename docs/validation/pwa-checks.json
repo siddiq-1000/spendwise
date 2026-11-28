@@ -1,0 +1,1467 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28T19:00:30.357Z",
+  "status": "PASS",
+  "environment": {
+    "node": "v22.23.4",
+    "pythonExecutable": "/home/ubuntu/spendwise/.venv/bin/python",
+    "chromiumExecutable": "/usr/bin/chromium",
+    "origin": "http://localhost:36181",
+    "originNote": "Isolated HTTP loopback (localhost), which Chromium treats as a secure context; this is not the published HTTPS origin and does not certify TLS/deployment behavior.",
+    "serviceWorkers": "allowed; not intercepted or blocked",
+    "execution": "finite one-shot synthetic validation; no resident server",
+    "playwrightModule": "/tmp/spendwise-visual-tools/node_modules/playwright/index.js",
+    "chromiumVersion": "Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS"
+  },
+  "fixture": {
+    "database": "unique temporary SQLite file; explicit DATABASE_URL; disposed after the run",
+    "identity": "test-only synthetic-mockup identity",
+    "ownerId": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+    "authMock": "Only online GET /api/auth/me is fulfilled by Playwright; offline attempts are aborted/allowed to fail. Logout, account/snapshot, financial, and sync endpoints are never stubbed.",
+    "databasePath": "(temporary path omitted from receipt)",
+    "databaseUrl": "sqlite:///<unique temporary file>",
+    "temporaryDatabaseRemoved": true
+  },
+  "installation": {
+    "manifest": {
+      "id": "/",
+      "name": "Spendwise — personal finance workspace",
+      "short_name": "Spendwise",
+      "start_url": "/",
+      "scope": "/",
+      "display": "standalone",
+      "display_override": [
+        "standalone",
+        "minimal-ui"
+      ],
+      "iconCount": 2,
+      "passed": true
+    },
+    "icons": [
+      {
+        "src": "/icons/icon-192.png",
+        "status": 200,
+        "mediaType": "image/png",
+        "declaredSizes": "192x192",
+        "actualWidth": 192,
+        "actualHeight": 192,
+        "validPng": true,
+        "passed": true
+      },
+      {
+        "src": "/icons/icon-512.png",
+        "status": 200,
+        "mediaType": "image/png",
+        "declaredSizes": "512x512",
+        "actualWidth": 512,
+        "actualHeight": 512,
+        "validPng": true,
+        "passed": true
+      }
+    ],
+    "chromium": {
+      "pageManifestUrl": "http://localhost:36181/manifest.webmanifest",
+      "manifestErrors": [],
+      "parsedManifestData": "{\n  \"id\": \"/\",\n  \"name\": \"Spendwise — personal finance workspace\",\n  \"short_name\": \"Spendwise\",\n  \"description\": \"A thoughtful workspace for the everyday decisions behind your money.\",\n  \"start_url\": \"/\",\n  \"scope\": \"/\",\n  \"display\": \"standalone\",\n  \"display_override\": [\"standalone\", \"minimal-ui\"],\n  \"background_color\": \"#f4f3ef\",\n  \"theme_color\": \"#f4f3ef\",\n  \"orientation\": \"portrait-primary\",\n  \"icons\": [\n    { \"src\": \"/icons/icon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\", \"purpose\": \"any\" },\n    { \"src\": \"/icons/icon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any maskable\" }\n  ]\n}\n",
+      "installabilityErrors": {
+        "installabilityErrors": [
+          {
+            "errorId": "in-incognito",
+            "errorArguments": []
+          }
+        ]
+      },
+      "displayModeStandalone": false,
+      "browserInstalledState": "not asserted; this is a fresh browser context and no OS install is performed",
+      "beforeInstallPrompt": {
+        "emittedByBrowser": false,
+        "actualEventCount": 0,
+        "events": [],
+        "addToHomeScreenButtonVisible": false,
+        "nativePromptButtonClicked": false,
+        "appInstalledEventCount": 0,
+        "nativeInstallAvailabilityNote": "Chromium did not emit beforeinstallprompt in this headless local run. Native prompt availability is therefore not claimed.",
+        "finalAuthMockCounts": {
+          "onlineSuccesses": 4,
+          "offlineAborts": 2,
+          "offlineSuccesses": 0
+        }
+      }
+    },
+    "iosInstructionEmulation": {
+      "status": "user-agent/viewport emulation only",
+      "browserEngine": "Chromium",
+      "userAgentContainsIphone": true,
+      "dialogTitle": "Keep Spendwise close",
+      "dialogText": "Keep Spendwise close\n\nInstall this web app from your browser. This is a home-screen PWA, not an APK or App Store download.\n\nIn Safari, tap Share, choose Add to Home Screen, then confirm.\n\nAn HTTPS connection is required for installation and offline support.\n\nClose",
+      "passed": true,
+      "screenshot": "/home/ubuntu/spendwise/docs/validation/pwa-install-ios-emulated.png"
+    }
+  },
+  "offline": {
+    "initialRealSyncSnapshot": {
+      "ownerId": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+      "transactions": 77,
+      "budgets": 8
+    },
+    "serviceWorker": {
+      "cacheNames": [
+        "spendwise-shell-mx0rqcot",
+        "spendwise-assets-mx0rqcot"
+      ],
+      "entries": {
+        "spendwise-shell-mx0rqcot": [
+          "/"
+        ],
+        "spendwise-assets-mx0rqcot": [
+          "/assets/AccountPage-SqvO0SAh.js",
+          "/assets/AssistantPage-DnnNcVzL.js",
+          "/assets/BrandMark-Pc4WbZRD.js",
+          "/assets/BudgetsPage-B9dX_hmI.js",
+          "/assets/ConfirmDialog-K8xSO8ik.js",
+          "/assets/InsightsPage-CrBIP3vq.js",
+          "/assets/InstallPwaButton-CSSltsWL.js",
+          "/assets/LandingPage-DqUYlFzt.js",
+          "/assets/OverviewPage-CO77DAQR.js",
+          "/assets/PrivateAccessGate-O5-SF82P.js",
+          "/assets/Surface-C5VDgs3J.js",
+          "/assets/TransactionsPage-C8_xrmmm.js",
+          "/assets/arrow-right-BW9sSCdt.js",
+          "/assets/arrow-up-right-FUtvafIk.js",
+          "/assets/badge-DDlDW5Id.js",
+          "/assets/bot-BGpjGSTK.js",
+          "/assets/button-CgsAwrj1.js",
+          "/assets/card-DOz181L2.js",
+          "/assets/check-C77vhI6X.js",
+          "/assets/circle-plus-D7MROvnQ.js",
+          "/assets/clock-3-BJuPCKdO.js",
+          "/assets/dialog-y7HGf2ed.js",
+          "/assets/doto-latin-wght-normal-DtlIPefW.woff2",
+          "/assets/index-CebVo3Pb.js",
+          "/assets/index-DaL2abQq.css",
+          "/assets/input-BHysokCp.js",
+          "/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+          "/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+          "/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+          "/assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+          "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+          "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+          "/assets/react-qvoca5WT.js",
+          "/assets/rotate-ccw-DYjCNoP5.js",
+          "/assets/shield-check-B3wGdD9b.js",
+          "/assets/smartphone-DZ8YKtAQ.js",
+          "/assets/strict-context-D6xHZIot.js",
+          "/assets/triangle-exclamation-point-Co5ML9y-.js",
+          "/assets/use-reduced-motion-CzCUfQCE.js",
+          "/assets/use-spring-Cu62nMxd.js",
+          "/assets/workspace-context-BBkHL5V6.js"
+        ]
+      },
+      "shellName": "spendwise-shell-mx0rqcot",
+      "assetName": "spendwise-assets-mx0rqcot",
+      "shellHasRoot": true,
+      "cachedHashedAssets": 42,
+      "expectedHashedAssets": 42,
+      "missingAssets": [],
+      "extraAssetKeys": [],
+      "forbiddenApiOrIdentityKeys": [],
+      "worker": {
+        "scope": "http://localhost:36181/",
+        "activeState": "activated",
+        "waitingState": null,
+        "installingState": null
+      },
+      "controller": true,
+      "secureContext": true,
+      "expectedHashedAssetPaths": [
+        "/assets/AccountPage-SqvO0SAh.js",
+        "/assets/AssistantPage-DnnNcVzL.js",
+        "/assets/BrandMark-Pc4WbZRD.js",
+        "/assets/BudgetsPage-B9dX_hmI.js",
+        "/assets/ConfirmDialog-K8xSO8ik.js",
+        "/assets/InsightsPage-CrBIP3vq.js",
+        "/assets/InstallPwaButton-CSSltsWL.js",
+        "/assets/LandingPage-DqUYlFzt.js",
+        "/assets/OverviewPage-CO77DAQR.js",
+        "/assets/PrivateAccessGate-O5-SF82P.js",
+        "/assets/Surface-C5VDgs3J.js",
+        "/assets/TransactionsPage-C8_xrmmm.js",
+        "/assets/arrow-right-BW9sSCdt.js",
+        "/assets/arrow-up-right-FUtvafIk.js",
+        "/assets/badge-DDlDW5Id.js",
+        "/assets/bot-BGpjGSTK.js",
+        "/assets/button-CgsAwrj1.js",
+        "/assets/card-DOz181L2.js",
+        "/assets/check-C77vhI6X.js",
+        "/assets/circle-plus-D7MROvnQ.js",
+        "/assets/clock-3-BJuPCKdO.js",
+        "/assets/dialog-y7HGf2ed.js",
+        "/assets/doto-latin-wght-normal-DtlIPefW.woff2",
+        "/assets/index-CebVo3Pb.js",
+        "/assets/index-DaL2abQq.css",
+        "/assets/input-BHysokCp.js",
+        "/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+        "/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+        "/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+        "/assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+        "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+        "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+        "/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+        "/assets/react-qvoca5WT.js",
+        "/assets/rotate-ccw-DYjCNoP5.js",
+        "/assets/shield-check-B3wGdD9b.js",
+        "/assets/smartphone-DZ8YKtAQ.js",
+        "/assets/strict-context-D6xHZIot.js",
+        "/assets/triangle-exclamation-point-Co5ML9y-.js",
+        "/assets/use-reduced-motion-CzCUfQCE.js",
+        "/assets/use-spring-Cu62nMxd.js",
+        "/assets/workspace-context-BBkHL5V6.js"
+      ],
+      "cachedAssetPaths": [
+        "/assets/AccountPage-SqvO0SAh.js",
+        "/assets/AssistantPage-DnnNcVzL.js",
+        "/assets/BrandMark-Pc4WbZRD.js",
+        "/assets/BudgetsPage-B9dX_hmI.js",
+        "/assets/ConfirmDialog-K8xSO8ik.js",
+        "/assets/InsightsPage-CrBIP3vq.js",
+        "/assets/InstallPwaButton-CSSltsWL.js",
+        "/assets/LandingPage-DqUYlFzt.js",
+        "/assets/OverviewPage-CO77DAQR.js",
+        "/assets/PrivateAccessGate-O5-SF82P.js",
+        "/assets/Surface-C5VDgs3J.js",
+        "/assets/TransactionsPage-C8_xrmmm.js",
+        "/assets/arrow-right-BW9sSCdt.js",
+        "/assets/arrow-up-right-FUtvafIk.js",
+        "/assets/badge-DDlDW5Id.js",
+        "/assets/bot-BGpjGSTK.js",
+        "/assets/button-CgsAwrj1.js",
+        "/assets/card-DOz181L2.js",
+        "/assets/check-C77vhI6X.js",
+        "/assets/circle-plus-D7MROvnQ.js",
+        "/assets/clock-3-BJuPCKdO.js",
+        "/assets/dialog-y7HGf2ed.js",
+        "/assets/doto-latin-wght-normal-DtlIPefW.woff2",
+        "/assets/index-CebVo3Pb.js",
+        "/assets/index-DaL2abQq.css",
+        "/assets/input-BHysokCp.js",
+        "/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+        "/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+        "/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+        "/assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+        "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+        "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+        "/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+        "/assets/react-qvoca5WT.js",
+        "/assets/rotate-ccw-DYjCNoP5.js",
+        "/assets/shield-check-B3wGdD9b.js",
+        "/assets/smartphone-DZ8YKtAQ.js",
+        "/assets/strict-context-D6xHZIot.js",
+        "/assets/triangle-exclamation-point-Co5ML9y-.js",
+        "/assets/use-reduced-motion-CzCUfQCE.js",
+        "/assets/use-spring-Cu62nMxd.js",
+        "/assets/workspace-context-BBkHL5V6.js"
+      ]
+    },
+    "directApiProbe": {
+      "resolved": false,
+      "error": "TypeError: Failed to fetch"
+    },
+    "authGate": {
+      "explicitContinueButtonUsed": true,
+      "onlineAuthMockSuccessesBeforeUnlock": 3,
+      "onlineAuthMockSuccessesAfterOfflineReload": 3,
+      "offlineAuthMockAborts": 1,
+      "noMockedAuthSuccessOffline": true
+    },
+    "reload": {
+      "deepRoute": "/transactions",
+      "navigationStatus": 200,
+      "navigationFromServiceWorker": true,
+      "persistedEdit": true,
+      "partition": {
+        "snapshotOwner": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+        "operations": [
+          {
+            "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+            "state": "queued",
+            "description": "PWA offline sync check 20261128190030-0c5b5f"
+          }
+        ]
+      },
+      "resources": {
+        "navigationStatus": 200,
+        "navigationFromServiceWorker": true,
+        "assetResponses": [
+          {
+            "path": "/assets/index-DaL2abQq.css",
+            "resourceType": "stylesheet",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/index-CebVo3Pb.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/arrow-right-BW9sSCdt.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/PrivateAccessGate-O5-SF82P.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/strict-context-D6xHZIot.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "resourceType": "font",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/button-CgsAwrj1.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/BrandMark-Pc4WbZRD.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/bot-BGpjGSTK.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/use-spring-Cu62nMxd.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/workspace-context-BBkHL5V6.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/triangle-exclamation-point-Co5ML9y-.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/use-reduced-motion-CzCUfQCE.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/check-C77vhI6X.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/rotate-ccw-DYjCNoP5.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/react-qvoca5WT.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/circle-plus-D7MROvnQ.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/arrow-up-right-FUtvafIk.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/smartphone-DZ8YKtAQ.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/shield-check-B3wGdD9b.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/card-DOz181L2.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/badge-DDlDW5Id.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/Surface-C5VDgs3J.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/OverviewPage-CO77DAQR.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+            "resourceType": "font",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/TransactionsPage-C8_xrmmm.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/ConfirmDialog-K8xSO8ik.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/input-BHysokCp.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/dialog-y7HGf2ed.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/index-DaL2abQq.css",
+            "resourceType": "stylesheet",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/index-CebVo3Pb.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/arrow-right-BW9sSCdt.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/button-CgsAwrj1.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "resourceType": "font",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/PrivateAccessGate-O5-SF82P.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/strict-context-D6xHZIot.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/use-spring-Cu62nMxd.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/BrandMark-Pc4WbZRD.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/bot-BGpjGSTK.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/triangle-exclamation-point-Co5ML9y-.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/use-reduced-motion-CzCUfQCE.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/check-C77vhI6X.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/rotate-ccw-DYjCNoP5.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/workspace-context-BBkHL5V6.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/react-qvoca5WT.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/TransactionsPage-C8_xrmmm.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/arrow-up-right-FUtvafIk.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/circle-plus-D7MROvnQ.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/input-BHysokCp.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/ConfirmDialog-K8xSO8ik.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/card-DOz181L2.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/badge-DDlDW5Id.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/dialog-y7HGf2ed.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/Surface-C5VDgs3J.js",
+            "resourceType": "script",
+            "status": 200,
+            "fromServiceWorker": true
+          },
+          {
+            "path": "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+            "resourceType": "font",
+            "status": 200,
+            "fromServiceWorker": true
+          }
+        ],
+        "serviceWorkerJs": true,
+        "serviceWorkerCss": true,
+        "serviceWorkerFont": true,
+        "serviceWorkerTransactionsLazyChunk": true,
+        "interLoaded": true,
+        "fontsStatus": "loaded",
+        "loadedAssetPaths": [
+          "/assets/BrandMark-Pc4WbZRD.js",
+          "/assets/ConfirmDialog-K8xSO8ik.js",
+          "/assets/OverviewPage-CO77DAQR.js",
+          "/assets/PrivateAccessGate-O5-SF82P.js",
+          "/assets/Surface-C5VDgs3J.js",
+          "/assets/TransactionsPage-C8_xrmmm.js",
+          "/assets/arrow-right-BW9sSCdt.js",
+          "/assets/arrow-up-right-FUtvafIk.js",
+          "/assets/badge-DDlDW5Id.js",
+          "/assets/bot-BGpjGSTK.js",
+          "/assets/button-CgsAwrj1.js",
+          "/assets/card-DOz181L2.js",
+          "/assets/check-C77vhI6X.js",
+          "/assets/circle-plus-D7MROvnQ.js",
+          "/assets/dialog-y7HGf2ed.js",
+          "/assets/index-CebVo3Pb.js",
+          "/assets/index-DaL2abQq.css",
+          "/assets/input-BHysokCp.js",
+          "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+          "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+          "/assets/react-qvoca5WT.js",
+          "/assets/rotate-ccw-DYjCNoP5.js",
+          "/assets/shield-check-B3wGdD9b.js",
+          "/assets/smartphone-DZ8YKtAQ.js",
+          "/assets/strict-context-D6xHZIot.js",
+          "/assets/triangle-exclamation-point-Co5ML9y-.js",
+          "/assets/use-reduced-motion-CzCUfQCE.js",
+          "/assets/use-spring-Cu62nMxd.js",
+          "/assets/workspace-context-BBkHL5V6.js"
+        ]
+      }
+    },
+    "screenshot": "/home/ubuntu/spendwise/docs/validation/pwa-offline-transactions.png"
+  },
+  "sync": {
+    "postResponses": [
+      {
+        "status": 200,
+        "fromServiceWorker": false
+      }
+    ],
+    "requestCount": 1,
+    "responses": [
+      {
+        "status": 200,
+        "fromServiceWorker": false
+      }
+    ],
+    "targetDescription": "PWA offline sync check 20261128190030-0c5b5f",
+    "outboxAfterReconnect": 0,
+    "backend": {
+      "matchingTransactions": [
+        {
+          "id": 67,
+          "owner_id": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+          "sync_id": "23d10fa4-b62d-448c-9c02-480d8f6bb66a",
+          "revision": 2,
+          "description": "PWA offline sync check 20261128190030-0c5b5f",
+          "amount_paise": 416000,
+          "category": "Food",
+          "is_demo": 0,
+          "is_deleted": 0
+        }
+      ],
+      "operationReceipts": [
+        {
+          "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+          "result": {
+            "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+            "status": "applied",
+            "record": {
+              "id": 67,
+              "sync_id": "23d10fa4-b62d-448c-9c02-480d8f6bb66a",
+              "revision": 2,
+              "is_deleted": false,
+              "description": "PWA offline sync check 20261128190030-0c5b5f",
+              "amount": 4160,
+              "amount_paise": 416000,
+              "transaction_type": "expense",
+              "category": "Food",
+              "transaction_date": "2026-11-03",
+              "merchant": "Fresh Basket",
+              "notes": "Synthetic demonstration record; not a real purchase.",
+              "category_source": "user",
+              "is_demo": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "requests": {
+    "api": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "resourceType": "fetch",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync",
+        "resourceType": "fetch",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "resourceType": "fetch",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "resourceType": "fetch"
+      },
+      {
+        "method": "GET",
+        "path": "/api/transactions",
+        "resourceType": "fetch"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "resourceType": "fetch"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "resourceType": "fetch",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync",
+        "resourceType": "fetch",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/sync",
+        "resourceType": "fetch",
+        "status": 200
+      }
+    ],
+    "authMeMock": {
+      "onlineSuccesses": 4,
+      "offlineAborts": 2,
+      "offlineSuccesses": 0
+    },
+    "apiSummary": {
+      "GET /api/auth/me": 5,
+      "GET /api/sync": 2,
+      "GET /api/transactions": 1,
+      "POST /api/sync": 1
+    }
+  },
+  "checks": [
+    {
+      "name": "built_precache_list_matches_vite_manifest",
+      "status": "PASS",
+      "detail": "The generated precache list contains 42 asset(s); Vite's manifest declares 42 hashed JS/CSS/font asset(s).",
+      "evidence": {
+        "expectedHashedAssets": 42,
+        "workerPrecacheAssets": 42
+      }
+    },
+    {
+      "name": "worker_has_build_id_and_no_template_tokens",
+      "status": "PASS",
+      "detail": "The production worker has resolved build identifiers and precache placeholders."
+    },
+    {
+      "name": "manifest_and_icons_valid",
+      "status": "PASS",
+      "detail": "Manifest has root scope/start URL and standalone display; declared 192x192 and 512x512 PNG assets were fetched and their dimensions verified.",
+      "evidence": {
+        "manifest": {
+          "id": "/",
+          "name": "Spendwise — personal finance workspace",
+          "short_name": "Spendwise",
+          "start_url": "/",
+          "scope": "/",
+          "display": "standalone",
+          "display_override": [
+            "standalone",
+            "minimal-ui"
+          ],
+          "iconCount": 2,
+          "passed": true
+        },
+        "icons": [
+          {
+            "src": "/icons/icon-192.png",
+            "status": 200,
+            "mediaType": "image/png",
+            "declaredSizes": "192x192",
+            "actualWidth": 192,
+            "actualHeight": 192,
+            "validPng": true,
+            "passed": true
+          },
+          {
+            "src": "/icons/icon-512.png",
+            "status": 200,
+            "mediaType": "image/png",
+            "declaredSizes": "512x512",
+            "actualWidth": 512,
+            "actualHeight": 512,
+            "validPng": true,
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "loopback_secure_context",
+      "status": "PASS",
+      "detail": "PWA APIs are tested on localhost; Chromium reports secureContext=true.",
+      "evidence": {
+        "secureContext": true,
+        "hostname": "localhost",
+        "online": true
+      }
+    },
+    {
+      "name": "real_synthetic_backend_snapshot_loaded",
+      "status": "PASS",
+      "detail": "The private workspace loaded synthetic transactions from the real SQLite-backed /api/sync endpoint; only /api/auth/me was fulfilled by the harness.",
+      "evidence": {
+        "ownerId": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+        "transactions": 77,
+        "budgets": 8
+      }
+    },
+    {
+      "name": "service_worker_registered_and_activated",
+      "status": "PASS",
+      "detail": "The real production worker registered for root scope, activated, and controls the page.",
+      "evidence": {
+        "scope": "http://localhost:36181/",
+        "activeState": "activated",
+        "waitingState": null,
+        "installingState": null
+      }
+    },
+    {
+      "name": "all_42_hashed_assets_precached",
+      "status": "PASS",
+      "detail": "Observed 42 exact hashed asset(s) in the worker asset cache; expected all 42.",
+      "evidence": {
+        "expected": 42,
+        "actual": 42,
+        "missing": [],
+        "extra": []
+      }
+    },
+    {
+      "name": "shell_precached_and_no_api_identity_responses_cached",
+      "status": "PASS",
+      "detail": "Root app shell is in the shell cache, and no /api, OAuth, or identity URL appears among CacheStorage request keys.",
+      "evidence": {
+        "shellCache": "spendwise-shell-mx0rqcot",
+        "forbiddenKeys": []
+      }
+    },
+    {
+      "name": "chromium_installability_diagnostics",
+      "status": "INFO",
+      "detail": "Captured Page.getAppManifest and Page.getInstallabilityErrors from the local Chromium build; any platform/headless limitations are recorded verbatim.",
+      "evidence": {
+        "pageManifestUrl": "http://localhost:36181/manifest.webmanifest",
+        "manifestErrors": [],
+        "parsedManifestData": "{\n  \"id\": \"/\",\n  \"name\": \"Spendwise — personal finance workspace\",\n  \"short_name\": \"Spendwise\",\n  \"description\": \"A thoughtful workspace for the everyday decisions behind your money.\",\n  \"start_url\": \"/\",\n  \"scope\": \"/\",\n  \"display\": \"standalone\",\n  \"display_override\": [\"standalone\", \"minimal-ui\"],\n  \"background_color\": \"#f4f3ef\",\n  \"theme_color\": \"#f4f3ef\",\n  \"orientation\": \"portrait-primary\",\n  \"icons\": [\n    { \"src\": \"/icons/icon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\", \"purpose\": \"any\" },\n    { \"src\": \"/icons/icon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any maskable\" }\n  ]\n}\n",
+        "installabilityErrors": {
+          "installabilityErrors": [
+            {
+              "errorId": "in-incognito",
+              "errorArguments": []
+            }
+          ]
+        },
+        "displayModeStandalone": false,
+        "browserInstalledState": "not asserted; this is a fresh browser context and no OS install is performed",
+        "beforeInstallPrompt": {
+          "emittedByBrowser": false,
+          "actualEventCount": 0,
+          "events": [],
+          "addToHomeScreenButtonVisible": false,
+          "nativePromptButtonClicked": false,
+          "appInstalledEventCount": 0,
+          "nativeInstallAvailabilityNote": "Chromium did not emit beforeinstallprompt in this headless local run. Native prompt availability is therefore not claimed.",
+          "finalAuthMockCounts": {
+            "onlineSuccesses": 4,
+            "offlineAborts": 2,
+            "offlineSuccesses": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "actual_chromium_beforeinstallprompt",
+      "status": "INFO",
+      "detail": "No browser-issued event was emitted by this headless Chromium context; this is a platform limitation, not a synthetic pass.",
+      "evidence": {
+        "emittedByBrowser": false,
+        "actualEventCount": 0,
+        "events": [],
+        "addToHomeScreenButtonVisible": false,
+        "nativePromptButtonClicked": false,
+        "appInstalledEventCount": 0,
+        "nativeInstallAvailabilityNote": "Chromium did not emit beforeinstallprompt in this headless local run. Native prompt availability is therefore not claimed.",
+        "finalAuthMockCounts": {
+          "onlineSuccesses": 4,
+          "offlineAborts": 2,
+          "offlineSuccesses": 0
+        }
+      }
+    },
+    {
+      "name": "ios_add_to_home_screen_instruction_dialog_emulated",
+      "status": "PASS",
+      "detail": "The product’s iOS-specific Add to Home Screen instructions open under an iPhone Safari user-agent/viewport emulation; this is not a Safari or device install test.",
+      "evidence": {
+        "title": "Keep Spendwise close",
+        "userAgentProfile": "iPhone Safari UA in Chromium",
+        "screenshot": "/home/ubuntu/spendwise/docs/validation/pwa-install-ios-emulated.png"
+      }
+    },
+    {
+      "name": "offline_private_route_requires_explicit_unlock",
+      "status": "PASS",
+      "detail": "A cold offline deep navigation shows the private access gate; the cached financial row is not rendered until the user explicitly continues offline.",
+      "evidence": {
+        "route": "/transactions",
+        "rowHiddenBeforeUnlock": true
+      }
+    },
+    {
+      "name": "financial_api_fetch_fails_offline",
+      "status": "PASS",
+      "detail": "A direct financial API fetch is not fulfilled by CacheStorage while offline; the browser fetch rejects.",
+      "evidence": {
+        "resolved": false,
+        "error": "TypeError: Failed to fetch"
+      }
+    },
+    {
+      "name": "offline_auth_is_not_mocked_as_success",
+      "status": "PASS",
+      "detail": "The offline reload never receives a fulfilled synthetic identity response; identity failure exposes only the explicit cached-account unlock.",
+      "evidence": "Successful mock responses are only counted while online; offline auth is aborted or rejected by Chromium."
+    },
+    {
+      "name": "offline_deep_reload_shell_css_fonts_lazy_chunk_and_queued_edit",
+      "status": "PASS",
+      "detail": "After an offline deep reload and explicit unlock, the app and lazy Transactions page load from service-worker assets, Inter resolves offline, and the local edit remains queued across reload.",
+      "evidence": {
+        "deepRoute": "/transactions",
+        "navigationStatus": 200,
+        "navigationFromServiceWorker": true,
+        "persistedEdit": true,
+        "partition": {
+          "snapshotOwner": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+          "operations": [
+            {
+              "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+              "state": "queued",
+              "description": "PWA offline sync check 20261128190030-0c5b5f"
+            }
+          ]
+        },
+        "resources": {
+          "navigationStatus": 200,
+          "navigationFromServiceWorker": true,
+          "assetResponses": [
+            {
+              "path": "/assets/index-DaL2abQq.css",
+              "resourceType": "stylesheet",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/index-CebVo3Pb.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/arrow-right-BW9sSCdt.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/PrivateAccessGate-O5-SF82P.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/strict-context-D6xHZIot.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+              "resourceType": "font",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/button-CgsAwrj1.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/BrandMark-Pc4WbZRD.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/bot-BGpjGSTK.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/use-spring-Cu62nMxd.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/workspace-context-BBkHL5V6.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/triangle-exclamation-point-Co5ML9y-.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/use-reduced-motion-CzCUfQCE.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/check-C77vhI6X.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/rotate-ccw-DYjCNoP5.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/react-qvoca5WT.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/circle-plus-D7MROvnQ.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/arrow-up-right-FUtvafIk.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/smartphone-DZ8YKtAQ.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/shield-check-B3wGdD9b.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/card-DOz181L2.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/badge-DDlDW5Id.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/Surface-C5VDgs3J.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/OverviewPage-CO77DAQR.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+              "resourceType": "font",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/TransactionsPage-C8_xrmmm.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/ConfirmDialog-K8xSO8ik.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/input-BHysokCp.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/dialog-y7HGf2ed.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/index-DaL2abQq.css",
+              "resourceType": "stylesheet",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/index-CebVo3Pb.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/arrow-right-BW9sSCdt.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/button-CgsAwrj1.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+              "resourceType": "font",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/PrivateAccessGate-O5-SF82P.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/strict-context-D6xHZIot.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/use-spring-Cu62nMxd.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/BrandMark-Pc4WbZRD.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/bot-BGpjGSTK.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/triangle-exclamation-point-Co5ML9y-.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/use-reduced-motion-CzCUfQCE.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/check-C77vhI6X.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/rotate-ccw-DYjCNoP5.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/workspace-context-BBkHL5V6.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/react-qvoca5WT.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/TransactionsPage-C8_xrmmm.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/arrow-up-right-FUtvafIk.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/circle-plus-D7MROvnQ.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/input-BHysokCp.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/ConfirmDialog-K8xSO8ik.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/card-DOz181L2.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/badge-DDlDW5Id.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/dialog-y7HGf2ed.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/Surface-C5VDgs3J.js",
+              "resourceType": "script",
+              "status": 200,
+              "fromServiceWorker": true
+            },
+            {
+              "path": "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+              "resourceType": "font",
+              "status": 200,
+              "fromServiceWorker": true
+            }
+          ],
+          "serviceWorkerJs": true,
+          "serviceWorkerCss": true,
+          "serviceWorkerFont": true,
+          "serviceWorkerTransactionsLazyChunk": true,
+          "interLoaded": true,
+          "fontsStatus": "loaded",
+          "loadedAssetPaths": [
+            "/assets/BrandMark-Pc4WbZRD.js",
+            "/assets/ConfirmDialog-K8xSO8ik.js",
+            "/assets/OverviewPage-CO77DAQR.js",
+            "/assets/PrivateAccessGate-O5-SF82P.js",
+            "/assets/Surface-C5VDgs3J.js",
+            "/assets/TransactionsPage-C8_xrmmm.js",
+            "/assets/arrow-right-BW9sSCdt.js",
+            "/assets/arrow-up-right-FUtvafIk.js",
+            "/assets/badge-DDlDW5Id.js",
+            "/assets/bot-BGpjGSTK.js",
+            "/assets/button-CgsAwrj1.js",
+            "/assets/card-DOz181L2.js",
+            "/assets/check-C77vhI6X.js",
+            "/assets/circle-plus-D7MROvnQ.js",
+            "/assets/dialog-y7HGf2ed.js",
+            "/assets/index-CebVo3Pb.js",
+            "/assets/index-DaL2abQq.css",
+            "/assets/input-BHysokCp.js",
+            "/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+            "/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+            "/assets/react-qvoca5WT.js",
+            "/assets/rotate-ccw-DYjCNoP5.js",
+            "/assets/shield-check-B3wGdD9b.js",
+            "/assets/smartphone-DZ8YKtAQ.js",
+            "/assets/strict-context-D6xHZIot.js",
+            "/assets/triangle-exclamation-point-Co5ML9y-.js",
+            "/assets/use-reduced-motion-CzCUfQCE.js",
+            "/assets/use-spring-Cu62nMxd.js",
+            "/assets/workspace-context-BBkHL5V6.js"
+          ]
+        }
+      }
+    },
+    {
+      "name": "queued_edit_syncs_once_on_reconnect",
+      "status": "PASS",
+      "detail": "Reconnect produced 1 POST /api/sync request(s); expected one successful real-backend batch, then an empty local outbox.",
+      "evidence": {
+        "requests": 1,
+        "responses": [
+          {
+            "status": 200,
+            "fromServiceWorker": false
+          }
+        ],
+        "outboxAfterReconnect": 0
+      }
+    },
+    {
+      "name": "backend_contains_exactly_one_edited_synthetic_row_and_receipt",
+      "status": "PASS",
+      "detail": "The explicit temporary SQLite backend contains 1 matching target row(s) and 1 account sync receipt(s); the edit was applied by the real API.",
+      "evidence": {
+        "matchingTransactions": [
+          {
+            "id": 67,
+            "owner_id": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+            "sync_id": "23d10fa4-b62d-448c-9c02-480d8f6bb66a",
+            "revision": 2,
+            "description": "PWA offline sync check 20261128190030-0c5b5f",
+            "amount_paise": 416000,
+            "category": "Food",
+            "is_demo": 0,
+            "is_deleted": 0
+          }
+        ],
+        "operationReceipts": [
+          {
+            "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+            "result": {
+              "op_id": "3a77642a-9b04-4257-9178-89b3aa27f7c7",
+              "status": "applied",
+              "record": {
+                "id": 67,
+                "sync_id": "23d10fa4-b62d-448c-9c02-480d8f6bb66a",
+                "revision": 2,
+                "is_deleted": false,
+                "description": "PWA offline sync check 20261128190030-0c5b5f",
+                "amount": 4160,
+                "amount_paise": 416000,
+                "transaction_type": "expense",
+                "category": "Food",
+                "transaction_date": "2026-11-03",
+                "merchant": "Fresh Basket",
+                "notes": "Synthetic demonstration record; not a real purchase.",
+                "category_source": "user",
+                "is_demo": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "only_auth_me_was_mocked",
+      "status": "PASS",
+      "detail": "The Playwright context route table contains only GET /api/auth/me; the synthetic fixture serves every other route directly.",
+      "evidence": {
+        "mockRoute": "GET /api/auth/me only",
+        "realApiSummary": {
+          "GET /api/auth/me": 5,
+          "GET /api/sync": 2,
+          "GET /api/transactions": 1,
+          "POST /api/sync": 1
+        }
+      }
+    },
+    {
+      "name": "no_uncaught_page_runtime_errors",
+      "status": "PASS",
+      "detail": "No uncaught page runtime errors were observed."
+    }
+  ],
+  "notes": [
+    "No operating-system PWA installation is performed. Chromium-native beforeinstallprompt is exercised only if Chromium actually emits it in this isolated test context.",
+    "The iOS Add to Home Screen instructions are tested by a mobile Safari user-agent/viewport profile in Chromium; this is an emulation, not Safari or a device installation.",
+    "The synthetic backend session cookie is test-only and uses a same-origin localhost cookie without the Secure attribute because this isolated server is HTTP; production Secure/SameSite cookie behavior is not evaluated here."
+  ],
+  "completedAt": "2026-11-28T19:00:42.014Z"
+}

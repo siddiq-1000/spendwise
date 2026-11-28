@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-11-28T18:54:29.509829+00:00",
+  "dialect": "mysql",
+  "server_version": "8.0.11-TiDB-v8.5.3-serverless",
+  "tls_cipher_present": true,
+  "certificate_verification": true,
+  "key": "validation_persistence_abbfee05f5044a548b3afef3cc0e4c89",
+  "expected_value": "synthetic-only-restart-probe:f4ae9a06f23b46d88807ca0c7c4ea20a",
+  "before": {
+    "pid": 34882,
+    "generation": 6
+  },
+  "scope": "Only one synthetic app_meta marker; no account or financial rows changed",
+  "restart_verified": true,
+  "published_redeploy_verified": false,
+  "cleaned": true,
+  "read_back_at": "2026-11-28T18:55:13.722579+00:00",
+  "after": {
+    "pid": 35575,
+    "generation": 7
+  },
+  "cleanup_at": "2026-11-28T18:55:19.887441+00:00"
+}

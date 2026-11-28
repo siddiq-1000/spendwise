@@ -1,5 +1,7 @@
 # Smart Expense Management Agent — delivery checklist
 
+This checklist preserves prior delivery phases. The latest “Full-suite, installation/offline and durable-storage verification” section supersedes earlier disabled-storage and no-browser status notes.
+
 ## 1. Dashboard and spending overview
 - [x] Provide a working dashboard that shows monthly expenses, income, remaining budget, category-wise spending, monthly spending trends, budget progress, and recent transactions.
 - [x] Use actual transaction and budget data for dashboard figures; show clear empty states when a period has no records.
@@ -101,3 +103,14 @@ The button reset now lives in the base cascade layer; the default action foregro
 Do not provision the Web project's managed database without the user's explicit confirmation of its one-way enablement and shared development/published data scope. The native Mobile project already has its own separate managed database and remains independent of this PWA.
 
 Delivery evidence: 70 backend tests, 17 frontend tests, TypeScript/build, pyright, asset/HTTP checks and nine synthetic-only browser interaction checks pass. Eleven actual UI captures (with test-only authentication and isolated synthetic SQLite) show the requested mockups. Physical PWA installation and real OAuth/browser-cookie behavior remain unverified; PWA managed durable storage is still disabled, separate native storage is not merged, and no publication or receipt-photo/cloud-LLM flow is claimed.
+
+## Full-suite, installation/offline and durable-storage verification — 29 November 2026
+
+- [x] Run the full backend/frontend suites and review the latest reports, recording warnings, failures and coverage limits.
+- [x] Test the PWA installation flow and verify offline caching behavior with the real built service worker; distinguish installability/automated browser checks from a physical phone install.
+- [x] Enable the PWA's managed durable server storage as now explicitly requested. Preserve SQLite/legacy data without automatic migration, maintain authenticated owner scope, and do not merge the native app database.
+- [ ] Verify data persistence across redeploys, recording separately any restart/fresh-process evidence and an actual published-container redeploy. Use only explicitly synthetic validation markers/records; never touch personal or legacy rows.
+
+Current evidence: 74 backend tests and 17 frontend tests pass; CLI Pyright reports zero errors/warnings, and typecheck/build/compilation/dependency/worker syntax checks pass. The real-worker browser harness reports 17 passed checks with two informational install-platform caveats, including offline deep reload and retained queued edit followed by one successful sync. Live HTTPS worker activation, full asset caching and the app's real installation action were checked separately. Physical phone/OS installation remains unverified.
+
+The managed MySQL-compatible database now initializes successfully over verified TLS. One synthetic metadata marker survived replacement of development process 34882/generation 6 by 35575/generation 7 and was cleaned up; the managed financial tables remain empty. No SQLite/legacy migration occurred. A published redeploy is not verified: no published deployment exists, private-publication permission is pending, and auto-publish remains off. Detailed receipts and limits are in `docs/test-results.md`.

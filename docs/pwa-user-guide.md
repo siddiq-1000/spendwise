@@ -49,13 +49,17 @@ Use the full HTTPS app page in your browser, not an embedded preview frame. A sa
 
 The app manifest requests standalone display, and its service worker caches the compiled app assets. After a successful online visit and account snapshot, local transactions/budgets can be available offline. Browser storage eviction can remove cached data. The app’s cache and downloaded JSON backups are not encrypted by this app. Actual phone installation, camera/OCR and real browser OAuth behavior have not been verified by the synthetic mockup checks.
 
+The latest real-worker Chromium checks now confirm offline deep reload, cached fonts/styles/lazy pages, explicit offline workspace access, retained queued edits and one successful sync on reconnection using a disposable synthetic account. The live HTTPS Preview also registered its worker and cached all 42 assets. These are browser checks, not a physical phone-install certification. The iOS help dialog was tested through emulation; its actual Safari installation must still be completed on your device.
+
 ## Phone + computer sync — the honest boundary
 
 Use **the same PWA address and the same verified account** on both devices. A local edit enters that account’s IndexedDB outbox. On connection, it is sent with a stable operation ID; the backend returns accepted revisions or explicit conflicts. On the other device, use Sync now, reopen the page or return the tab to the foreground to pull the account’s latest snapshot. There is no claim of continuous real-time push sync.
 
-**At this checkpoint, the PWA’s managed database is disabled.** Its FastAPI server uses staged SQLite. A live server can share account records between PWA clients, but its container-local copy is not durable across replacement/redeploy. “Up to date” means the server responded successfully; it is not a durable-backup guarantee. Keep private downloaded backups. Managed durable storage needs separate, explicit approval because enablement is one-way and development/published servers share it. Provisioning alone does not migrate local or legacy records.
+**The PWA’s managed durable database is now enabled with your explicit approval.** FastAPI uses the managed MySQL-compatible database over verified TLS, with account-scoped tables and no automatic sample seeding. Development and published servers use the same project database, rather than a container-local SQLite copy. “Up to date” still means the server accepted a sync; it is not an independent backup or a tested disaster-recovery guarantee. Keep private downloaded backups. The old staged SQLite copy was preserved privately, not migrated, merged or claimed by an account. New managed storage starts with an empty financial workspace; existing browser outbox operations can sync under their verified account, but no bulk legacy import was performed.
 
 The **native Mobile app is separate**: it has a separate project and managed database. Installing the PWA does not install the native app. Signing into both does not automatically merge or sync their records. No native installation/release binary has been verified.
+
+Managed storage passed an exact synthetic-marker test across a genuine backend-process replacement; the marker was removed afterwards. A real published redeploy has not been tested because this project has not been published and separate private-publication permission is pending. Automatic publishing remains off. See `test-results.md` for the current evidence, rather than treating historical mockups as storage or deployment proof.
 
 ## Receipt camera, device GPU and cloud models
 
