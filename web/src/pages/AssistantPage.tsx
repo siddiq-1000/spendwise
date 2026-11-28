@@ -11,7 +11,7 @@ import { randomId } from "@/lib/local-db";
 import type { AssistantHistoryItem, AssistantResponse } from "@/lib/types";
 
 type Message = { id: string; role: "user"; text: string } | { id: string; role: "pending"; query: string } | { id: string; role: "assistant"; result: AssistantResponse } | { id: string; role: "error"; answer: string };
-const prompts = ["How much did I spend this month?", "Compare my spending with last month", "Am I within my budget?", "Find unusual transactions", "Predict my expenses for next month", "Suggest ways to save money"];
+const prompts = ["How much did I earn this month?", "How much did I spend this month?", "What is my net balance this month?", "Compare my spending with last month", "Am I within my budget?", "Find unusual transactions", "Predict my expenses for next month", "Suggest ways to save money"];
 
 function AssistantReply({ result }: { result: AssistantResponse }) {
   return <div className="assistant-reply">

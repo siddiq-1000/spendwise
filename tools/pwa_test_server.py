@@ -20,6 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db-path", required=True, help="Temporary SQLite file created by the parent test harness")
     parser.add_argument("--port", required=True, type=int)
+    parser.add_argument("--no-demo", action="store_true", help="Start the synthetic account empty for sample-loader tests")
     args = parser.parse_args()
 
     database_file = Path(args.db_path).expanduser().resolve()
@@ -56,7 +57,8 @@ def main() -> None:
                 if session.get(Account, owner_id) is None:
                     session.add(Account(id=owner_id, name="Synthetic PWA test workspace"))
                     session.flush()
-                seed_demo_data(session)
+                if not args.no_demo:
+                    seed_demo_data(session)
                 session.commit()
             yield
 

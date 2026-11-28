@@ -16,6 +16,8 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.models import Account, OAuthNonce
 
@@ -54,6 +56,21 @@ def _account_id(open_id: str, project: str) -> str:
     return hashlib.sha256(f"{project}:{open_id}".encode()).hexdigest()
 
 
+def _create_verified_account(session: Session, owner: str, name: str) -> Account:
+    """After provider verification, tolerate another request creating this same account."""
+    account = Account(id=owner, name=name)
+    session.add(account)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        existing = session.get(Account, owner)
+        if existing is None:
+            raise  # Not a same-account creation race: preserve the actual failure.
+        return existing
+    return account
+
+
 def current_principal(request: Request) -> Principal:
     token = request.cookies.get(COOKIE)
     if not token:
@@ -73,9 +90,7 @@ def current_principal(request: Request) -> Principal:
             info = _rpc(api, "GetUserInfoWithJwt", {"jwtToken": token, "projectId": project})
             if info.get("openId") != claims["openId"]:
                 raise HTTPException(401, "Could not verify the signed-in identity.")
-            account = Account(id=owner, name=str(info.get("name") or "Your account")[:160])
-            session.add(account)
-            session.commit()
+            account = _create_verified_account(session, owner, str(info.get("name") or "Your account")[:160])
         return Principal(owner, account.name)
 
 
@@ -144,9 +159,7 @@ def callback(request: Request, code: str, state: str):
     with request.app.state.session_factory() as session:
         account = session.get(Account, owner)
         if account is None:
-            account = Account(id=owner, name=str(info.get("name") or "Your account")[:160])
-            session.add(account)
-        session.commit()
+            account = _create_verified_account(session, owner, str(info.get("name") or "Your account")[:160])
     lifetime = 7 * 24 * 3600
     token = jwt.encode({"openId": open_id, "appId": project, "name": account.name, "exp": int(time.time()) + lifetime}, secret, algorithm="HS256")
     response = RedirectResponse("/overview", status_code=303)

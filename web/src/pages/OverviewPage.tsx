@@ -10,6 +10,7 @@ import { RingCenter } from "@/components/charts/ring-center";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionCard, EmptyState, SectionLink } from "@/components/Surface";
+import { SampleWorkspace } from "@/components/SampleWorkspace";
 import { useWorkspace } from "@/lib/workspace-context";
 import { buildBudgetViews, deriveMonthlySummary, formatDate, formatPaise, monthLabel, shortMonthLabel, transactionPaise } from "@/lib/money";
 
@@ -157,11 +158,12 @@ export function OverviewPage() {
           <Link to="/account#device-sync"><span className="quick-step-number">04</span><Smartphone size={18} /><div><strong>Install & check sync</strong><small>Same PWA, same account on both devices</small></div><ArrowRight size={14} /></Link>
         </div>
       </section>
+      <SampleWorkspace />
       <div className="workspace-context-strip"><span className="context-mark"><CircleDollarSign size={15} /></span><span>Full account history · figures recomputed from this device’s latest snapshot</span><Badge variant="outline" className="freshness-badge">{recordFreshness}</Badge></div>
       <section className="stats-grid" aria-label={`${monthLabel(workspace.period)} financial totals`}>
         <StatTile label="Expenses" amount={formatPaise(summary.expenses, true)} foot={changeText} tone="blue" icon={TrendingDown} />
         <StatTile label="Income" amount={formatPaise(summary.income, true)} foot="Recorded income for selected month" tone="orange" icon={ArrowDownRight} />
-        <StatTile label="Net balance" amount={formatPaise(summary.balance, true)} foot="Recorded income less recorded expenses" tone={summary.balance < 0 ? "red" : "ink"} icon={CircleDollarSign} />
+        <StatTile label="Net balance" amount={formatPaise(summary.balance, true)} foot="Income minus expenses · not a bank balance" tone={summary.balance < 0 ? "red" : "ink"} icon={CircleDollarSign} />
         <StatTile label="Budget remaining" amount={overall ? formatPaise(overall.remaining_paise, true) : "—"} foot={overall ? `of ${formatPaise(overall.limit_paise, true)} overall limit` : "No overall limit recorded"} tone="ink" icon={Wallet} />
       </section>
 

@@ -35,6 +35,10 @@ The assistant needs a connection. Sync your pending edits first; otherwise analy
 
 ## Try the budget demo safely
 
+For the complete example, use **Overview → Load sample workspace → confirm**. This loads fictional income, expenses and budgets into your account's saved dataset, so both Overview and Ask Spendwise can read it. In a clean November 2026 demo, income is ₹65,000, spending is ₹28,469, recorded net flow is ₹36,531 and the ₹36,000 overall budget has ₹7,531 left. Personal records, if present, are included alongside samples and change these totals. Net flow is income minus expenses, not your actual bank balance.
+
+Ask “How much did I earn this month?”, “How much did I spend this month?” or “What is my net balance this month?” to see the same saved data analyzed, then expand the tool trace. No paid LLM API is used for these answers. The public landing's November figures remain a clearly labelled fictional illustration, never a reading of your private account.
+
 In **Budgets**, click **Try demo budget**, read the confirmation, then choose **Load sample demo**. Cancel changes nothing. This resets only existing synthetic rows and loads the established example dataset: seven months of sample transactions, plus current/previous-month budgets including ₹7,500 Food and ₹36,000 Overall limits. Matching personal budgets are skipped, including deleted personal budget identities; ordinary records remain untouched.
 
 Cards show **SAMPLE**. The reporting month changes to the current month so the examples are easy to find. The demo needs an online account and no pending local edits. Samples participate in summaries and analysis alongside personal rows; this is not a separate sandbox inside your account. When finished, use **Account & Data → Synthetic demo data → Clear synthetic rows**, then confirm. That clears only synthetic records.

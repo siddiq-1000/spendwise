@@ -1,146 +1,160 @@
-# Smart Expense Management Agent
-## CIA-3 Project Report
+# Spendwise — Smart Expense Management Agent
+## CIA-3 Project Report and Assignment Alignment
 
-**Course:** BTAM531 – Artificial Intelligence  
-**Assessment:** Practical / Software Development Assignment  
-**Application:** Spendwise  
+**Course:** BTAM531 — Artificial Intelligence  
+**Assessment:** Practical / Software Development Assignment — 10 marks  
 **Student name:** ______________________________  
 **Register number:** ___________________________  
 **Department / section:** _______________________  
-**GitHub repository:** To be filled after authorized repository connection  
-**Report prepared:** 28 November 2026  
+**GitHub repository:** Pending authorized connection; insert the accessible repository URL before submission  
+**Report updated:** 29 November 2026 (28 November UTC)  
 **Assignment deadline:** 7 December 2026
 
-## Abstract
+> Current implementation report, not a grade guarantee. Academic identity fields and the accessible GitHub repository link still require completion. Sample figures and screenshots are fictional demonstration data, not the student's personal finances.
 
-Spendwise is a Python-based expense-management application that helps a single user review spending, manage budgets, identify unusual transactions, and estimate upcoming expenses. It combines a responsive dashboard with an explainable natural-language analysis agent. The agent interprets supported questions, plans and runs database-backed tools, checks their outputs, and responds with the result and a visible execution trace.
+## 1. What the teacher actually asked
 
-The application uses a deterministic interpreter rather than a paid external language model. Financial totals come from stored SQLite records, descriptions receive transparent keyword-based category suggestions, candidate anomalies combine IsolationForest screening with robust statistical evidence, and forecasts use calendar-aware linear regression on complete observed months. The final automated suite passed 29 tests. This is a local college demonstration, not a production financial service.
+The supplied, one-page **CIA-3.pdf**, titled “Design and Development of an Intelligent AI Agent,” asks the student to “design and develop a software-based Intelligent AI Agent using Python to solve a real-world problem of your choice.” It expects a functional agent demonstrating intelligent decision-making and problem-solving. Submission requires a working project, Python source code, a project report, working-application screenshots, and an accessible GitHub repository containing complete source. The student must explain the implementation in the viva.
 
-## 1. Problem statement and objectives
+The PDF gives a total of 10 marks, but no per-feature marks or detailed scoring rubric. It does **not** mandate a hosted LLM, LangGraph, Gemini, Next.js, Firebase or a particular database. The separately supplied `pasted_content.txt` is a more specific technology proposal/build specification, not another section of the teacher's PDF. This report distinguishes the official requirements from that proposed stack.
 
-An expense register shows what was entered but does not explain how monthly spending changed, whether a budget is approaching its limit, or which transaction deserves review. Spendwise turns stored records into understandable, qualified observations without inventing financial figures.
+| Official requirement — PDF page 1 | Current evidence | Assessment |
+| --- | --- | --- |
+| Software-based project using Python | Python/FastAPI backend, agent and financial tools | Implemented |
+| Real-world problem | Personal expense/income analysis and budget monitoring | Implemented |
+| Functional intelligent agent | Request interpretation, goal/tool selection, tool execution, verification and grounded responses | Implemented within a finite rule-based scope; instructor acceptance is not guaranteed |
+| Working project and Python source | Application source, dependency pins, documented setup, automated tests and a running development service | Implemented and tested; not a complete production security audit |
+| Project report | This updated implementation report | Prepared; academic fields still need filling |
+| Working-application screenshots | Current synthetic-data UI captures accompanying this report | Use the supplied current captures; older version-one screenshots are historical |
+| Accessible, complete GitHub repository | Manus-managed checkpoint exists, but no confirmed accessible GitHub submission link | **Outstanding** |
+| Student can explain it in the viva | Current viva guide and visible tool trace | Preparation material exists; the student's understanding must be demonstrated |
 
-The objectives were to support validated expense/income records; monthly and category totals; overall/category budget monitoring; supported natural-language questions that select executable analysis tools; visible evidence of the agent's actions; anomaly-review prompts; and clearly labelled estimates and saving suggestions. The CIA-3 brief also requires Python source code, a report, screenshots of the working software, and an accessible GitHub repository link.
+The correct conclusion is **not “everything is finished.”** The application demonstrates the core software/Python/tool-agent work, while the GitHub link, academic details and student's viva preparation remain submission responsibilities.
 
-## 2. Implemented technology
+## 2. Problem and objectives
 
-| Layer | Technology | Responsibility |
-|---|---|---|
-| Server | Python 3.12, FastAPI, Uvicorn | API, page routes, startup |
-| Validation | Pydantic | Transaction, budget, period, and import inputs |
-| Storage | SQLAlchemy, SQLite | Local records and agent-run metadata |
-| Agent | Typed Python state machine | Understand, plan, execute, verify, respond |
-| Analysis | NumPy, scikit-learn | Robust statistics, IsolationForest, regression |
-| User interface | Jinja2, CSS, vanilla JavaScript | Responsive pages and client interactions |
-| Charts | Local SVG/CSS | Trends, category mix, budget progress |
-| Tests | pytest, FastAPI TestClient/httpx | Isolated API/agent/analysis validation |
+An expense register can list purchases without explaining where money went, whether a budget is being exceeded, or which transaction deserves review. Spendwise combines an account-owned register with an explainable financial-analysis agent. Users enter income and expense records, set monthly limits, review totals, compare periods, identify unusual spending and request estimates or saving prompts.
 
-No Next.js, Firebase, LangGraph, Pandas, or external generative model API is required by the delivered core. A single Python server keeps setup simple; source code is separated into `app/agent`, `app/tools`, `app/services`, `app/api`, `app/models`, `app/schemas`, `app/templates`, and `app/static`.
+The agent must use recorded data rather than invent numbers. Its role is analysis, not bank access or money movement. Recorded net flow is income minus expenses for the selected month; it is **not** a bank balance, total wealth, cash already held or a statement of debt. Unrecorded transactions and opening balances are not inferred.
 
-## 3. System architecture
+## 3. Actual technology and APIs
 
-The browser fetches relative JSON endpoints from FastAPI. Pydantic validates inputs. The route layer calls domain services and registered tools. SQLAlchemy queries and updates the local SQLite database. FastAPI serves the page shell and static assets on the same process.
+| Layer | Implemented technology | Responsibility |
+| --- | --- | --- |
+| Interface | React, TypeScript, Vite, Tailwind CSS | Landing, Overview, Transactions, Budgets, Insights, Ask Spendwise, Account & Data |
+| Components/design | shadcn-style open components, Motion, D3-based Bklit charts, self-hosted Doto/Inter fonts | Accessible controls, restrained motion, dotted headings and readable financial figures |
+| Server | Python 3.12, FastAPI, Uvicorn, Pydantic | API validation, authentication, serving built PWA assets |
+| Storage | SQLAlchemy, PyMySQL, managed MySQL-compatible database over verified TLS | Account-scoped durable server records; SQLite fallback for isolated/staged use |
+| Authentication | Manus OAuth/identity service and signed session JWTs | Verified sign-in and server-derived account ownership |
+| Agent | Custom typed deterministic Python workflow | Understand → plan → execute → verify → respond |
+| Analysis/ML | NumPy and scikit-learn | Robust statistics, IsolationForest screening and historical linear regression |
+| Device/offline | Service worker, IndexedDB, account-partitioned outbox | Cached public shell/assets, local records, retry-safe reconnect sync |
+| Tests | pytest, TestClient/httpx, TypeScript tests, isolated Chromium harnesses | Financial/agent/privacy/sync regressions and requested UI/offline evidence |
+
+**Does it use APIs? Yes, but not a paid AI-model API.** The interface calls same-origin FastAPI endpoints, including `GET/POST /api/sync`, `POST /api/agent/query`, `GET /api/agent/history`, analysis, demo, CSV and backup/restore routes. The React Overview recalculates its displayed totals from the received account snapshot; the server also provides a dashboard endpoint.
+
+The server calls the configured external identity provider for token exchange and verified identity lookup. It connects to managed SQL storage using a database driver; that is not an LLM service. Current financial answers do **not** call Gemini, OpenAI or another hosted language model. No bank/payment API, cloud receipt-photo analysis, on-device LLM or phone-GPU inference is implemented in this PWA.
+
+Compared with the pasted stack proposal, the functionality largely overlaps, but the implementation is **not identical**: Vite rather than Next.js, a custom workflow rather than LangGraph, Manus OAuth rather than Firebase, managed MySQL-compatible storage rather than PostgreSQL, D3-based charts rather than Recharts, and NumPy/scikit-learn without Pandas. Keyword category suggestion is rule-based, not a learned classifier. These differences must be disclosed in the viva, rather than presenting proposal names as installed technologies.
+
+## 4. Architecture and how the agent works
 
 ```text
-Browser UI: Dashboard · Transactions · Budgets · Assistant · Insights
-                                  │ HTTP/JSON
-                                  ▼
-                  FastAPI + Pydantic validation
-                     │                       │
-          Transaction/budget APIs     Typed agent workflow
-                                               │
-                     understand → plan → execute → verify → respond
-                                               │
-                                    Registered finance tools
-                                               │
-                              SQLAlchemy → SQLite records
+User's supported question
+       ↓
+React PWA → POST /api/agent/query
+       ↓
+FastAPI authenticates account and validates inputs
+       ↓
+Understand → Plan → Execute tools → Verify → Respond
+                         ↓
+               SQLAlchemy account-scoped records
+                         ↓
+               Structured calculations / ML outputs
+       ↓
+Answer + intent + selected tools + execution trace + warnings
 ```
 
-The agent has read-only analysis tools. It does not connect to banks, handle financial-account credentials, transfer money, or mutate transactions through chat. Transaction and budget edits use the regular validated UI/API flows, with confirmation before destructive actions.
+The environment consists of the user's saved transactions, budgets and question. Perception extracts a supported intent, period and optional category. Planning selects from a registered, finite tool set. Actions are read-only tool executions; their results are observations. Verification checks numeric validity, periods, arithmetic and data sufficiency. Response formatting uses the verified outputs, not free-form invented financial figures.
 
-## 4. Data model and correctness
+Source responsibilities: `app/agent/understand.py` parses supported vocabulary/months; `planner.py` selects goals/tools; `graph.py` orchestrates execution; `verifier.py` checks results; `response.py` formats grounded answers. `app/tools/financial.py` dispatches the tool registry, while `app/services/analytics.py` implements the calculations and ML methods. Authentication, account scoping and synchronization are separate modules.
 
-`Transaction` stores description, positive integer amount in paise, transaction type, category, date, merchant, notes, category source, timestamps, and a demo marker. `Budget` stores the month, overall/category name, limit in paise, timestamps, and demo marker, with a unique period/category constraint. `AgentRun` stores the question, resolved intent, selected tools, concise response summary, and timestamp. `AppMeta` stores the durable demo-initialization marker.
+For “What is my net balance this month?”, the agent selects `calculate_monthly_summary`, sums recorded income and expense rows for that account/month, verifies both totals and calculates income minus expenses in integer paise. The answer states that the result is not a bank balance. Category-specific spending questions remain expense-scoped. Unsupported time ranges or language receive clarification rather than an invented interpretation.
 
-Amounts enter the API in INR rupees and are converted to paise before storage and arithmetic. Expense queries exclude income. Date bounds use calendar months. Invalid/future transaction dates and invalid amounts are rejected.
+This is a **bounded symbolic/tool-using agent with statistical/ML analysis**, not a general conversational LLM. It is more than CRUD because the requested goal changes which analysis action executes and the output is checked before answering. It does not autonomously make purchases or edit records through chat. Each question is independent; Recent questions stores answer summaries, not multi-turn reasoning memory.
 
-Synthetic demo records are seeded once, cover six previous complete months plus available dates in the current month, and are visibly labelled. Clear/reset operations affect only synthetic records and demo budgets. User-entered records are preserved, and cleared demo data does not reappear on restart.
+## 5. Sample data, earned/spent/net and how to demonstrate it
 
-## 5. Agent behavior
+Open Preview, sign in, then use **Overview → Load sample workspace → confirm**. The action loads seven months of explicitly fictional recurring salary and expenses, plus current/previous-month budgets. It is not a fake screenshot painted over an empty database: the sample transactions are stored under the verified account and the agent queries those same records.
 
-The **understand** step normalizes the question and extracts a supported intent, month, and category. Supported goals include monthly summary, category breakdown, month comparison, budget status, anomalies, forecasts, and saving suggestions. The interpreter uses a finite deterministic vocabulary; it is not unrestricted natural-language understanding. Ambiguous cross-year comparisons and unsupported date ranges receive a clarification instead of a guessed interpretation.
+Loading is blocked offline or while pending local edits exist. It replaces only existing synthetic rows, preserves ordinary records and skips matching personal budgets. Samples participate in normal totals alongside any personal rows until **Account & Data → Clear synthetic rows → confirm**. Editing a sample into an ordinary record removes its demo marker, so it is subsequently preserved. Startup/login do not silently seed samples.
 
-The **plan** step maps an understood goal to one or more registered tools with validated arguments. The **execute** step runs those tools against the SQLite session. The **verify** step checks periods, expense-only aggregation, record validity, result consistency, and data sufficiency. The **respond** step composes an answer from the structured results and returns the intent, selected tools, trace, and warnings.
+For a **clean synthetic-only November 2026 example**, calculated from the actual seed:
 
-For example, the question “Why has food spending increased?” selects a category-filtered month comparison. The tool checks whether Food spending actually increased and reports the relevant periods and amounts. It does not accept the question's assumption as fact.
+| Figure | Amount | Meaning |
+| --- | ---: | --- |
+| Earned / recorded income | ₹65,000 | Fictional monthly salary |
+| Spent / recorded expenses | ₹28,469 | Sum of the 10 November expense rows |
+| Recorded net flow | ₹36,531 | ₹65,000 − ₹28,469, not money held in a bank |
+| Overall monthly budget | ₹36,000 | Planned expense limit, not income |
+| Budget remaining | ₹7,531 | ₹36,000 − ₹28,469 |
 
-In a live assistant interaction, “How much did I spend this month?” resolved to `monthly_summary`, selected `calculate_monthly_summary`, and returned November 2026 expenses of **₹28,469.00** and income of **₹65,000.00** as separate totals. The expanded trace displayed the understand, plan, execute, verify, and respond steps. These amounts were from synthetic demo records, not personal financial data.
+The November expense breakdown is Housing ₹12,680; Food ₹5,360; Utilities ₹2,999; Education ₹2,630; Shopping ₹2,050; Transport ₹1,200; Health ₹800; Entertainment ₹750. The clean dataset contains 77 transactions across May–November: 70 expense rows and 7 salary rows, plus up to 8 sample budgets. Counts in earlier days of another current month can be lower because future-dated sample purchases are omitted.
 
-A “verified” result means the implemented consistency checks passed for the available records. It does not guarantee complete real-world expense capture or forecast accuracy.
+The public landing also shows a clearly labelled fictional November illustration with consistent earned/spent/net/budget figures. It never fetches private financial data or pretends those numbers belong to the visitor. Its chart remains an illustrative motif, not a live account chart.
 
-## 6. Analysis methods
+In **Ask Spendwise**, try “How much did I earn this month?”, “How much did I spend this month?”, “What is my net balance this month?”, “Am I within my budget?”, “Compare my spending with last month” and “Predict my expenses for next month.” Expand “How this answer was reached” to explain goal recognition, tool execution and verification. Sync personal edits first; analysis uses server-saved records.
 
-**Category suggestions and budgets.** Description keywords suggest an expense category. Users can correct the suggestion. Budget utilization is actual category/overall expense divided by the corresponding limit. At 80% the budget is in warning status; at 100% or higher it is exceeded. Saving prompts use the budget's utilization percentage, not the category's share of all spending.
+## 6. Calculations, intelligence and reliability
 
-**Month comparisons.** The comparison tool sums expenses by period and ranks category movements by absolute change. It notes when the current month is incomplete, because month-to-date spending is not directly comparable to a complete previous month. Percentage change is unavailable if the previous period has no recorded expenses.
+Money is stored as integer paise, not floating-point rupee amounts. Positive amount/date/category validation protects entry and imports. Expense totals exclude income. Monthly budgets compare only recorded expenses with the matching overall/category limit; warnings begin at 80% utilization. CSV import validates rows and returns errors; re-importing the same file is additive, not automatically deduplicated.
 
-**Unusual-transaction review.** With at least 30 expense records, IsolationForest screens log-transformed amounts. A candidate also needs conservative category-relative amount evidence based on median, median absolute deviation (MAD), and robust-scale safeguards. Sparse histories use a labelled conservative robust-rule fallback. A flag is only a review prompt, not proof of fraud.
+Category suggestions match transparent description keywords and can be corrected. For anomaly review, sufficient history enables IsolationForest over log-transformed expense amounts, combined with robust median/MAD evidence; sparse history uses a labelled fallback. A flag is a review prompt, not proof of fraud. Forecasting uses complete observed expense months and calendar-aware linear regression, with at least three complete months required. Its historical-residual range is not a calibrated confidence interval. Estimates cannot anticipate unrecorded purchases or changes in circumstances.
 
-**Forecast.** A forecast requires at least three observed complete expense months. The incomplete current month is excluded, and missing months retain their actual calendar spacing. Linear regression predicts the selected target month; estimates are non-negative and capped relative to history. The displayed range is historical residual spread, not a calibrated confidence interval. The synthetic demo estimated December 2026 spending at **₹28,239.19**, using six complete months. This estimate cannot anticipate new circumstances or unrecorded expenses.
+Authenticated owner scope applies to data, aggregates, analysis, history, demo actions, sync and recovery. A stale tab's expected-owner guard cannot reassign an old queue to another account. Stable operation IDs, server revisions and receipts prevent duplicate sync application and surface conflicts. A simultaneous-first-login creation race was corrected with rollback/read-back of the same verified account, without overwriting an existing account.
 
-## 7. Implemented features and design
+## 7. Offline, durable storage and privacy limits
 
-The dashboard shows expenses, income, net balance, remaining overall budget, category mix, monthly trend, category budget progress, and recent transactions. The transaction page supports add/edit/delete, search, filters, pagination, editable category suggestions, and CSV import. Budget management supports monthly overall/category limits. The assistant displays answers and tool traces; Insights displays anomaly evidence and forecast history/caveats.
+The PWA caches the public shell and hashed assets, not private API responses in shared CacheStorage. IndexedDB stores each account's local snapshot and pending edits separately. Offline launch requires a previously loaded shell; private cached access requires explicit continuation. Offline edits retain their queue through reload and synchronize on reconnect. Online agent analysis and server question history require a connection.
 
-CSV import is limited to 1 MiB and 5,000 rows. Headers and row values are validated; malformed CSV quoting is rejected with row-level feedback while valid rows can still import. Parsing is authoritative on the backend. Imports are additive and do not deduplicate; avoid importing the same file twice unintentionally.
+The PWA's managed MySQL-compatible storage is enabled over verified TLS. A synthetic metadata marker survived a genuine managed backend-process replacement and was then removed. This proves a development restart, not an actual published-container redeploy, disaster recovery or provider backup retention. No published deployment exists yet; automatic publication remains off. The old SQLite/legacy records were preserved, not automatically migrated.
 
-The visual treatment was updated from the earlier charcoal-and-mint style to a clean project-control dashboard inspired by the user-selected [Construction Management App UI/UX shot][1]. It uses a light workspace, deep navy navigation, blue chart marks, and warm orange progress/status accents. Construction-specific schedules and RFI tracking are not implemented Spendwise features. The public shot description was accessible, but its embedded image did not render in the available browser; the application adapts the described operations-dashboard language rather than claiming a pixel-identical recreation. The implementation notes are in `docs/design-reference.md`.
+Browser cache eviction can remove local records or unsynced edits. Browser data and downloaded backups are not encrypted by this app; avoid shared unlocked profiles. Backups have an account binding and integrity checksum, but that checksum is not a digital signature. Online restore previews validation before an explicitly confirmed atomic replacement and retains a recovery snapshot. The separate native Mobile project has its own database; it does not automatically share records with this PWA.
 
-## 8. Tests and validation
+## 8. Tests and current screenshots
 
-The final recorded suite returned **29 passed** with one upstream Starlette/AnyIO deprecation warning. Coverage includes CRUD and paise handling, date/category/money validation, filters and suggestions, budget upserts, income exclusion, agent tool selection and grounded answers, intent/date clarification, verification arithmetic, insufficient-history behavior, current-month exclusion, calendar-gap forecast regression, anomaly evidence, malformed/unclosed CSV quotes, CSV caps, demo clear/reset/restart preservation, page rendering, escaping, and safe error responses.
+The latest full suites pass **81 backend tests** and **19 frontend tests**. TypeScript checks, CLI Pyright (zero errors/warnings), Python compilation, dependency check, production build, generated worker syntax and Git whitespace checks pass. One upstream Starlette/AnyIO deprecation warning remains. New tests cover earnings/net arithmetic, negative flow, sample-to-agent agreement, simultaneous first-account creation and safe/public sample UI boundaries.
 
-Python compilation, dependency consistency, and JavaScript syntax checks passed. Live HTTP checks confirmed application/database health and the five-page route manifest. The seven suggested assistant intents were exercised against synthetic demo records. A separate read-only review identified and led to a correction of permissive CSV quoting; regression tests now cover the issue. Detailed observations are in `docs/test-results.md`.
+Earlier real-worker offline validation passed 17 runtime checks with two installation-platform caveats: cached shell/assets, explicit private offline continuation, failed offline financial fetch, retained queued edit and one successful reconnect sync. The earlier build cached 42 assets; the updated sample UI's build emits and precaches all 45 assets. The original offline receipt is evidence for its recorded build, not an assertion that every later artifact was rerun identically.
 
-This is not a complete security audit or exhaustive browser end-to-end suite. The host language server's active interpreter reported unresolved Python imports. Imports and runtime behavior were confirmed in the project virtual environment through compilation, tests, and dependency checks.
+Current requested mockups are captured against a disposable SQLite backend with synthetic-only identity; financial/demo/agent endpoints run against that fixture. They are not photos of the student's account or physical-phone installation evidence. Do not substitute old version-one screenshots for the current submission. Refer to the accompanying current screenshot folder and its receipt for actual interaction outcomes; full limits remain in `docs/test-results.md`.
 
-## 9. Working-application screenshots
+## 9. Run instructions and viva explanation
 
-The screenshots are genuine captures of the running updated application with clearly labelled synthetic records. Additional transaction, budget, and mobile views are in `docs/screenshots/`.
+The repository README contains the complete setup: Python 3.12 virtual environment, pinned `requirements.txt`, Node 22.23.4/pnpm 11.25.0 locked frontend install and build, then the Python server. Real production sign-in needs the configured OAuth provider and HTTPS; isolated tests use test-only identities, never an application-runtime bypass. Managed development commands are platform-owned, not duplicate shell listeners.
 
-### Dashboard
+A concise viva explanation is: “Spendwise is a Python, goal-directed expense-analysis agent. It perceives a supported question, chooses a read-only financial tool, executes it on the authenticated account's records, verifies the structured output and returns an evidence-backed answer with a visible trace. It combines deterministic planning with anomaly screening and historical regression; it is not a generative LLM.”
 
-![Spendwise financial operations dashboard](screenshots/01-dashboard.png)
+Demonstrate labelled samples, income/expense/net arithmetic, a budget warning, two different questions selecting different tools, the expanded trace, forecast limitations and the relevant source/test modules. The report and a working UI do not replace understanding the code.
 
-### Assistant answer and tool trace
+## 10. Remaining submission work
 
-![Real assistant answer with the executed analysis tool and verification trace](screenshots/05-assistant-trace.webp)
+Fill the academic identity fields and provide an accessible GitHub repository containing the complete source, dependency/lock files, run instructions, current report and screenshots. Verify the repository from the teacher's access context. The current Manus checkpoint is **not** that GitHub link. Repository connection/transfer remains a separate authorized action.
 
-### Forecast and exception report
+Physical phone installation, full real-OAuth/browser-cookie coverage, published redeploy and production security certification remain unverified. None is expressly required by the supplied PDF, but none should be claimed as delivered. If the teacher expects a generative LLM or specifically LangGraph despite the PDF's broad wording, clarify that expectation before adding another architecture or privacy path.
 
-![Forecast and unusual-transaction review with caveats](screenshots/04-insights.png)
+## Appendix — Current working-application evidence
 
-## 10. Setup and viva demonstration
+The focused sample-workspace browser harness passed **19 checks with no failures** on the current build. It verified a genuinely empty fixture, Cancel creating no records, confirmed sample insertion, all four Overview totals matching real API records, 320px/390px widths without horizontal overflow, a scrolled phone view with all four financial figures visible, the real net-flow agent answer/trace and saved question history. Only online `GET /api/auth/me` was fulfilled for the synthetic fixture identity; sync, sample reset and agent endpoints ran on the real isolated backend. Service workers were blocked for these online screenshots, so these checks are separate from the earlier real-worker offline suite.
 
-With Python 3.12, create a virtual environment, install `requirements.txt`, and run `python run.py`; then open `http://localhost:3000`. The complete run instructions and sample CSV format are in `README.md`.
+### A. Overview — saved fictional records
 
-For a viva demonstration: explain the perceive/plan/act/observe/verify/respond loop; show the synthetic-data label; add a transaction and observe the totals change; configure a budget; ask a supported question and expand the tool trace; explain anomaly evidence and forecast uncertainty; and finish with test results and source modules. No model API key is required.
+![Current Overview with sample salary, spending, net flow and budget remaining](screenshots/cia3-demo/01-sample-overview-desktop.png)
 
-## 11. Limitations and future work
+*Disposable synthetic account only. These cards are computed from saved records, not the visitor's real finances.*
 
-Spendwise has no login or per-user authorization and must not be publicly exposed with real financial data. SQLite and container-local files are suitable for a local assignment demo, but may not provide durable hosted storage. A production service would need authentication, authorization, durable storage/backups, and operational security.
+### B. Agent — answer from the same records
 
-Language understanding covers a finite set of intents and entities. Forecasts use simple historical regression, anomaly screening can miss or flag items incorrectly, and user records may be incomplete. Possible later enhancements include a validated optional LLM tool planner, a trained category model, richer forecast evaluation, multi-user storage, and import deduplication. These are future proposals, not delivered features.
+![Current Ask Spendwise net-flow answer and expanded understand-plan-execute-verify-respond trace](screenshots/cia3-demo/03-agent-net-flow.png)
 
-## 12. Conclusion and submission status
-
-Spendwise demonstrates goal recognition, tool selection, database-backed analysis, result verification, and grounded responses in a working Python agent. The submission package includes source code, pinned dependencies, local run instructions, architecture/API/agent documentation, a viva guide, automated tests, this report, and genuine application screenshots.
-
-The accessible GitHub repository URL remains a required final submission field; fill in student details and the URL after the owner-confirmed connection completes. A managed-project checkpoint is not a GitHub repository. The project has not been publicly deployed.
-
-## References
-
-The visual reference is the [Construction Management App UI/UX shot][1] on Dribbble.
-
-[1]: https://dribbble.com/shots/27929051-Construction-Management-App-UI-UX "Construction Management App UI/UX on Dribbble"
+*The answer exposes `calculate_monthly_summary` and distinguishes recorded net flow from bank funds. Phone and landing-page screenshots are also included in `docs/screenshots/cia3-demo/`; `checks.json` records the exact observed outcomes.*

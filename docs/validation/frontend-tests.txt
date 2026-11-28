@@ -2,125 +2,137 @@ TAP version 13
 # Subtest: the inherited button color reset stays in the base cascade layer
 ok 1 - the inherited button color reset stays in the base cascade layer
   ---
-  duration_ms: 1.181853
+  duration_ms: 1.417328
   type: 'test'
   ...
 # Subtest: default primary actions use the pure-white foreground theme token
 ok 2 - default primary actions use the pure-white foreground theme token
   ---
-  duration_ms: 0.34967
+  duration_ms: 0.414546
   type: 'test'
   ...
 # Subtest: owner snapshot projection
     # Subtest: projects a queued edit by stable sync_id without replacing the server snapshot
     ok 1 - projects a queued edit by stable sync_id without replacing the server snapshot
       ---
-      duration_ms: 1.217943
+      duration_ms: 1.309816
       type: 'test'
       ...
     # Subtest: keeps a pending delete hidden locally while retaining the server record for recovery until acknowledgment
     ok 2 - keeps a pending delete hidden locally while retaining the server record for recovery until acknowledgment
       ---
-      duration_ms: 0.280754
+      duration_ms: 0.353799
       type: 'test'
       ...
     1..2
 ok 3 - owner snapshot projection
   ---
-  duration_ms: 2.698387
+  duration_ms: 3.00335
   type: 'suite'
   ...
 # Subtest: money helpers
     # Subtest: parses rupees into integer paise without accepting excess precision
     ok 1 - parses rupees into integer paise without accepting excess precision
       ---
-      duration_ms: 0.967257
+      duration_ms: 1.05679
       type: 'test'
       ...
     # Subtest: formats money and derives monthly totals from paise
     ok 2 - formats money and derives monthly totals from paise
       ---
-      duration_ms: 2.909217
+      duration_ms: 3.01575
       type: 'test'
       ...
     # Subtest: uses the same paise totals for safe, warning, and exceeded budgets
     ok 3 - uses the same paise totals for safe, warning, and exceeded budgets
       ---
-      duration_ms: 0.483844
+      duration_ms: 0.585244
       type: 'test'
       ...
     1..3
 ok 4 - money helpers
   ---
-  duration_ms: 5.552922
+  duration_ms: 5.837644
   type: 'suite'
   ...
 # Subtest: recovers interrupted inflight work and never changes an uncertain operation's contents or identity
 ok 5 - recovers interrupted inflight work and never changes an uncertain operation's contents or identity
   ---
-  duration_ms: 15.716333
+  duration_ms: 20.800475
   type: 'test'
   ...
 # Subtest: corrects explicitly rejected inputs with a new operation ID
 ok 6 - corrects explicitly rejected inputs with a new operation ID
   ---
-  duration_ms: 2.504457
+  duration_ms: 3.723058
   type: 'test'
   ...
 # Subtest: preserves edits from another tab while applying a restore snapshot
 ok 7 - preserves edits from another tab while applying a restore snapshot
   ---
-  duration_ms: 1.719063
+  duration_ms: 2.683083
   type: 'test'
   ...
 # Subtest: queues a dependent delete rather than cancelling an uncertain server create
 ok 8 - queues a dependent delete rather than cancelling an uncertain server create
   ---
-  duration_ms: 1.558367
+  duration_ms: 2.463044
   type: 'test'
   ...
 # Subtest: does not rebase an already attempted request when another result is acknowledged
 ok 9 - does not rebase an already attempted request when another result is acknowledged
   ---
-  duration_ms: 2.030531
+  duration_ms: 3.131191
   type: 'test'
   ...
 # Subtest: keeps the newer accepted snapshot when a restore response arrives late
 ok 10 - keeps the newer accepted snapshot when a restore response arrives late
   ---
-  duration_ms: 1.216839
+  duration_ms: 1.775157
   type: 'test'
   ...
 # Subtest: marks the current persisted contents atomically before constructing the outgoing request
 ok 11 - marks the current persisted contents atomically before constructing the outgoing request
   ---
-  duration_ms: 1.633977
+  duration_ms: 2.124003
   type: 'test'
   ...
 # Subtest: PWA navigation selects installed mode for standalone display
 ok 12 - PWA navigation selects installed mode for standalone display
   ---
-  duration_ms: 0.972518
+  duration_ms: 1.031451
   type: 'test'
   ...
 # Subtest: PWA navigation supports iOS home-screen standalone mode
 ok 13 - PWA navigation supports iOS home-screen standalone mode
   ---
-  duration_ms: 0.179414
+  duration_ms: 0.211439
   type: 'test'
   ...
 # Subtest: normal browser tabs use browser navigation
 ok 14 - normal browser tabs use browser navigation
   ---
-  duration_ms: 0.14134
+  duration_ms: 0.150195
   type: 'test'
   ...
-1..14
-# tests 17
+# Subtest: Overview offers confirmed sample loading, with pending edits and mixed total labels
+ok 15 - Overview offers confirmed sample loading, with pending edits and mixed total labels
+  ---
+  duration_ms: 1.100487
+  type: 'test'
+  ...
+# Subtest: Public fictional preview computes net and budget remaining without loading private records
+ok 16 - Public fictional preview computes net and budget remaining without loading private records
+  ---
+  duration_ms: 0.391355
+  type: 'test'
+  ...
+1..16
+# tests 19
 # suites 2
-# pass 17
+# pass 19
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 340.896634
+# duration_ms 475.784383

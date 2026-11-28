@@ -5,8 +5,12 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { InstallPwaButton } from "@/components/InstallPwaButton";
 import { useAuthSession } from "@/lib/auth-context";
+import { formatPaise } from "@/lib/money";
 
-const sampleBars = [34, 42, 31, 53, 45, 68, 58, 82, 65, 91, 72, 100];
+// Fixed fictional November illustration; never fetched from a private account.
+const sampleIncomePaise = 6_500_000;
+const sampleExpensesPaise = 2_846_900;
+const sampleBudgetPaise = 3_600_000;
 
 export function LandingPage() {
   const auth = useAuthSession();
@@ -55,7 +59,13 @@ export function LandingPage() {
         >
           <div className="preview-card">
             <div className="preview-topline"><span className="preview-indicator"><i /> ILLUSTRATIVE UI PREVIEW</span><span className="preview-period">SAMPLE · NOV 2026</span></div>
-            <div className="preview-mainrow"><div><span className="preview-label">RECORDED EXPENSES</span><strong className="preview-total">₹28,450</strong><span className="preview-trend"><ArrowDownRight size={14} /> 8.2% <small>from prior sample month</small></span></div><span className="preview-mark">S<span>·</span></span></div>
+            <div className="preview-mainrow"><div><span className="preview-label">SAMPLE EXPENSES · SPENT</span><strong className="preview-total">{formatPaise(sampleExpensesPaise, true)}</strong><span className="preview-trend"><ArrowDownRight size={14} /><small>Fictional November records, not your account</small></span></div><span className="preview-mark">S<span>·</span></span></div>
+            <div className="preview-kpis" aria-label="Fictional earned, net flow and budget remaining">
+              <div><small>EARNED · INCOME</small><strong>{formatPaise(sampleIncomePaise, true)}</strong></div>
+              <div><small>NET FLOW</small><strong>{formatPaise(sampleIncomePaise - sampleExpensesPaise, true)}</strong></div>
+              <div><small>BUDGET LEFT</small><strong>{formatPaise(sampleBudgetPaise - sampleExpensesPaise, true)}</strong></div>
+            </div>
+            <p className="preview-balance-note">Net flow = income − expenses. Not a bank balance.</p>
             <div className="preview-chart" role="img" aria-label="Illustrative, fictional chart showing sample expense and income trends">
               <div className="preview-chart-grid"><span /><span /><span /><span /></div>
               <svg viewBox="0 0 500 162" preserveAspectRatio="none" aria-hidden="true">
@@ -68,7 +78,7 @@ export function LandingPage() {
             </div>
             <div className="preview-chart-legend"><span><i className="blue-dot" /> Expenses</span><span><i className="orange-dot" /> Income</span><span className="preview-watermark">FICTIONAL EXAMPLE</span></div>
             <div className="preview-divider" />
-            <div className="preview-foot"><div className="preview-mini-label">A MONTH WITH MORE CLARITY</div><div className="preview-activity"><span className="activity-glyph"><ArrowUpRight size={14} /></span><span>Food &amp; groceries<small>Sample entry · 06 Nov</small></span><strong>₹1,240</strong></div><div className="preview-activity"><span className="activity-glyph activity-glyph-orange"><ArrowDownRight size={14} /></span><span>Monthly pay<small>Sample entry · 01 Nov</small></span><strong>₹62,000</strong></div></div>
+            <div className="preview-foot"><div className="preview-mini-label">A MONTH WITH MORE CLARITY</div><div className="preview-activity"><span className="activity-glyph"><ArrowUpRight size={14} /></span><span>Food &amp; groceries<small>Sample entry · 03 Nov</small></span><strong>₹4,160</strong></div><div className="preview-activity"><span className="activity-glyph activity-glyph-orange"><ArrowDownRight size={14} /></span><span>Monthly pay<small>Sample entry · 01 Nov</small></span><strong>{formatPaise(sampleIncomePaise, true)}</strong></div></div>
             <div className="preview-privacy"><ShieldCheck size={14} /> No account figures shown here</div>
           </div>
           <span className="preview-orbit preview-orbit-one" /><span className="preview-orbit preview-orbit-two" />

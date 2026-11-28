@@ -1,50 +1,38 @@
-# Viva guide — Smart Expense Management Agent
+# Viva guide — Spendwise Smart Expense Management Agent
 
-## A short explanation
+## A one-minute explanation
 
-“Spendwise is a Python-based, goal-directed expense-analysis agent. A user enters a supported natural-language question; the agent recognizes its goal and filters, plans the required analysis tools, executes them on SQLite transaction records, verifies the results, and returns a grounded explanation. The interface exposes the intent, selected tools, and warnings so the decision-making can be demonstrated.”
+“Spendwise is a Python-based, goal-directed expense-analysis agent. A user asks a supported question; the agent extracts the intent and month, chooses a read-only financial tool, executes it on that authenticated account's saved records, verifies the result, and returns an explanation with a visible trace. React provides the PWA interface, FastAPI exposes the APIs, and SQLAlchemy stores account data. Planning is deterministic, with statistical/ML anomaly review and forecasting—not a hosted conversational LLM.”
 
-## Why this is an agent, not only an expense tracker
+## What the assignment says
 
-A CRUD tracker stores and displays records. This application also chooses actions based on a request: a comparison question selects month-comparison/category tools, a budget question selects a budget tool, and a prediction question selects the forecast tool. The tools act on the environment—the stored transaction database—and produce observations that the agent checks before responding. The agent's actions are deliberately read-only; making payments is outside its role.
+CIA-3.pdf, page 1, requires a software-based Python intelligent agent for a chosen real-world problem, functional decision-making/problem-solving, source, report, working screenshots and an accessible complete GitHub repository. It is worth 10 marks and due 7 December 2026. There is no per-feature mark allocation and no mandatory LLM/framework in the PDF. The pasted Next.js/LangGraph/Gemini/Firebase stack is a separate proposal, not the teacher's stated rubric. Do not claim a predicted mark or guaranteed acceptance.
 
-The implementation uses a transparent deterministic interpreter and workflow state machine, not a trained conversational LLM. Classical rule-based agents are a legitimate AI design, but do not claim this parser understands arbitrary language or that it is a generative model. Supported queries and clear limitations are important during the viva.
+## Why it is more than a CRUD tracker
 
-## Map to standard agent concepts
+A tracker stores records. This agent changes its action according to the goal: comparison selects `compare_months`, a budget request selects `check_budget_status`, forecasting selects `forecast_monthly_spending`, and monthly income/expenses select `calculate_monthly_summary`. The environment is the account's records and question; perception is request parsing; planning is tool selection; actions are tool calls; observations are results; verification checks their consistency; output is the grounded answer. The finite rule-based design does not understand arbitrary language or make autonomous bank transfers.
 
-| Concept | In this project |
-|---|---|
-| Environment | Transaction and budget records plus the user's request |
-| Perception | Request text, selected period, category/date entities |
-| Goal | The resolved financial-analysis intent |
-| Decision | Tool plan selected from the tool registry |
-| Action | Execute database-backed analysis functions |
-| Observation | Structured tool results, record counts, totals, warnings |
-| Verification | Check period/data sufficiency and result consistency |
-| Output | Grounded answer with method, trace, and warnings |
+## Questions to prepare
 
-## Questions you should be able to answer
-
-**Why Python and FastAPI?** Python provides accessible data-analysis/ML libraries; FastAPI validates API inputs and serves both the interface and backend through one process. Fewer services make the assignment easier to run.
-
-**Why SQLite?** It is sufficient for a local single-user demo and needs no external database server. A SQLAlchemy data-access boundary makes future migration possible, but no migration or production readiness is claimed.
-
-**How is money represented?** A user enters rupees, but values are converted to integer paise before storage/calculation. This avoids binary floating-point rounding in monetary totals.
-
-**How does category suggestion work?** Description keywords map to categories. This is a rule-based suggestion, not a learned category classifier. The user can override it because keyword matching can be wrong.
-
-**How does a comparison work?** The tool queries expenses for each requested period, sums amounts, groups by category, and explains changes. Income is excluded from expense totals. A current partial month and a previous complete month need an explicit comparison caveat.
-
-**How are anomalies handled?** The implementation checks unusual spending using its documented statistical/ML method and returns evidence. A flagged expense is only a candidate for inspection. Sparse data weakens the evidence and should produce a warning.
-
-**How is prediction different from actual spending?** Actual totals are recorded expenses. Forecasts are estimates from complete historical months, labelled with the method and data sufficiency. A range is an illustrative model-error range, not automatically a calibrated confidence interval.
-
-**What prevents hallucinated financial numbers?** The response formatter uses structured tool outputs and does not call a free-form model to invent totals. Validation, tests, period checks, and traces help confirm that the figures correspond to stored data.
-
-**What is the main limitation?** The language interpreter covers a finite set of intents and vocabulary. The application is single-user, local, and not a secure production financial service. Forecasts cannot anticipate major lifestyle changes or unrecorded expenses.
+| Viva question | Honest answer |
+| --- | --- |
+| Which APIs are used? | Internal FastAPI JSON routes for sync, agent, transactions, budgets, analysis and recovery. External Manus identity API for sign-in. No current hosted LLM or bank/payment API. |
+| Is this LangGraph? | No. `app/agent/graph.py` is a custom typed deterministic Python workflow, not the LangGraph library. |
+| Where is the AI? | Goal-directed interpretation/tool selection and verification in `app/agent/`, with NumPy/scikit-learn anomaly screening and historical regression in analytics. Category suggestion is a keyword rule. |
+| Does it use my phone GPU? | No. The PWA is not running an on-device LLM. Server analysis needs a connection; offline dashboards use cached records. |
+| Why integer paise? | Exact monetary storage/calculation avoids binary floating-point drift. Expense and income types are summed separately. |
+| What does net balance mean? | Income minus expenses for the selected month. It is not a bank balance, opening cash, wealth or a debt calculation. |
+| Where are records stored? | Account-scoped managed MySQL-compatible server storage, plus each device's IndexedDB snapshot/outbox. Isolated tests and fallback development use SQLite. The native app's database is separate. |
+| Can it hallucinate totals? | Answers format structured tool outputs; no free-form LLM invents figures. Verification checks periods/numeric/arithmetic constraints. Missing records can still make the real-world picture incomplete. |
+| How are unusual expenses found? | Robust median/MAD amount evidence, combined with IsolationForest when history is sufficient. Sparse-history warnings apply; flags do not prove fraud. |
+| How is prediction calculated? | Calendar-aware regression over complete observed months, with at least three complete months. The range is historical residual spread, not a calibrated confidence interval. |
+| How does offline sync avoid duplicates? | Stable operation IDs, account-scoped receipts, revisions and tombstones. Conflicts are shown, not silently overwritten. |
+| What is not finished for submission? | Academic identity fields, confirmed accessible GitHub link and the student's own viva preparation. Physical installation and published redeploy also remain unverified. |
 
 ## Recommended live demonstration
 
-First show the synthetic-data label. Add a small expense, show the totals change, correct its category if needed, and set a category budget. Ask a comparison question and expand the tool trace. Open Insights to explain one anomaly and the forecast's method/low-data caveat. Finish by showing the source modules and running the tests in a terminal.
+Start with **Overview → Load sample workspace → confirm** in a disposable demonstration account. Explain that samples affect that account's normal totals until cleared. For the clean November 2026 sample, income is ₹65,000, expenses ₹28,469, recorded net flow ₹36,531, and the ₹36,000 overall budget has ₹7,531 remaining. These are fictional data, not personal claims.
 
-Read the actual agent and analysis code before the viva. Do not describe a tool/model/algorithm as implemented merely because it appears in the original proposal; use the final report and code as the source of truth.
+Ask about earnings and net flow, then a budget or month comparison, and expand the tool trace to show that the tool selection changes. Explain current-month versus complete-month caveats. Open Insights and distinguish forecast estimates from recorded expenses. Show the source modules, tests and current report. Do not add a personal expense to a real account merely for a demonstration.
+
+The latest recorded suites pass 81 backend and 19 frontend tests. Read the implementation before your viva. A functioning UI, a rule-based agent label or this script does not itself establish your understanding or guarantee the teacher's grade.

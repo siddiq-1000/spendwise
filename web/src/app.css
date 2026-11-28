@@ -54,6 +54,17 @@ a { color: inherit; text-decoration: none; }
 .preview-trend { display: flex; gap: 4px; align-items: center; margin-top: 7px; color: #4f8974; font-size: 10px; font-weight: 600; }
 .preview-trend small { color: #8b908b; font-size: 9px; font-weight: 400; }
 .preview-mark { display: grid; width: 39px; height: 39px; place-items: center; padding-bottom: 3px; color: #343837; border: 1px solid #dedfd9; border-radius: 50%; font: 600 22px "Doto Variable", sans-serif; }
+.preview-kpis { display: flex; flex-wrap: wrap; gap: 16px 20px; padding-top: 18px; }
+.preview-kpis > div { flex: 1 1 90px; min-width: 0; }
+.preview-kpis small { display: block; color: #777d78; font: 600 8px var(--font-mono); letter-spacing: .07em; }
+.preview-kpis strong { display: block; margin-top: 5px; color: #343837; font-size: 18px; font-weight: 600; letter-spacing: -.04em; }
+.preview-balance-note { margin: 10px 0 0; color: #737a75; font-size: 9px; }
+.sample-workspace-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.sample-workspace-panel > div:first-child { flex: 1 1 320px; min-width: 0; }
+.sample-workspace-panel .sample-badge { display: inline-block; margin-bottom: 8px; }
+.sample-workspace-panel > div > strong { display: block; }
+.sample-workspace-actions { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-start; gap: 10px; }
+.sample-workspace-actions .text-link { font-size: 11px; }
 .preview-mark span { color: #e34d46; }
 .preview-chart { position: relative; height: 157px; margin-top: 20px; }
 .preview-chart-grid { position: absolute; inset: 7px 0 18px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -754,6 +765,7 @@ a { color: inherit; text-decoration: none; }
   .assistant-history-list button small, .assistant-history-note { font-size: 11px; }
   .saved-answer-panel > p { font-size: 13px; }
   .demo-budget-strip { align-items: flex-start; flex-direction: column; }
+  .sample-workspace-panel > div:first-child { flex-basis: auto; }
   .demo-budget-strip button { align-self: flex-start; }
   .quick-start-guide header p { font-size: 11px; }
   .quick-start-steps a strong { font-size: 13px; }

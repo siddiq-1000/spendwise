@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28T19:25:47.746Z",
+  "status": "PASS",
+  "scope": "Fictional synthetic workspace only; one-shot browser test on loopback.",
+  "fixture": {
+    "database": "Unique temporary SQLite file; explicit DATABASE_URL; removed after run.",
+    "identity": "test-only synthetic-mockup account",
+    "ownerId": "8c6deaa6df1e0379b01453cb28c78f39d938b429fb03fffb5fa0a55f62345a34",
+    "authMock": "Only online GET /api/auth/me is fulfilled; demo reset, sync, transaction, budget, and agent APIs use the real local FastAPI fixture.",
+    "defaultDatabaseUrlRead": false
+  },
+  "environment": {
+    "node": "v22.23.4",
+    "pythonExecutable": "/home/ubuntu/spendwise/.venv/bin/python",
+    "chromiumExecutable": "/usr/bin/chromium",
+    "origin": "http://localhost:37913",
+    "serviceWorkers": "blocked for deterministic online UI screenshots only",
+    "playwrightModule": "/tmp/spendwise-visual-tools",
+    "chromiumVersion": "Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS"
+  },
+  "sample": {
+    "period": "2026-11",
+    "source": "GET /api/sync from the real FastAPI fixture after the UI POST /api/demo/reset; all values below are derived from returned records.",
+    "initialServerTransactionCount": 0,
+    "initialServerBudgetCount": 0,
+    "activeSampleTransactionCount": 77,
+    "activeSampleIncomeRows": 1,
+    "activeSampleExpenseRows": 10,
+    "currentPeriod": {
+      "rows": 11,
+      "expenses": 2846900,
+      "income": 6500000,
+      "net": 3653100,
+      "budgetLimit": 3600000,
+      "budgetRemaining": 753100
+    },
+    "activeBudgetCategories": [
+      "Food",
+      "Overall",
+      "Shopping",
+      "Transport"
+    ]
+  },
+  "agent": {
+    "query": "What is my net balance this month?",
+    "answer": "In 2026-11, recorded expenses are ₹28,469.00 and recorded income is ₹65,000.00. Recorded net flow (income minus expenses) is ₹36,531.00. This is not your bank balance; unrecorded cash, assets and debts are not included.",
+    "tools": "TOOLS\ncalculate_monthly_summary",
+    "verification": "Verified against available records\nmonthly_summary",
+    "trace": "How this answer was reached\nunderstand\nNormalized the request and resolved supported month/category entities.\nplan\nResolved intent: monthly_summary; selected 1 read-only analysis tool(s).\nexecute\nExecuting registered read-only tools against the local database.\nverify\nChecked tool periods, expense-only aggregation, non-negative source records, and the result's stated data sufficiency.\nrespond\nComposed a concise answer from verified tool output; forecasts and anomaly flags are explicitly qualified.",
+    "expectedNetFromApi": 3653100,
+    "observedRealQueryRequests": 1
+  },
+  "responsive": {
+    "320": {
+      "viewportWidth": 320,
+      "documentScrollWidth": 320,
+      "bodyScrollWidth": 320,
+      "panelClientWidth": 300,
+      "panelScrollWidth": 300,
+      "panelLeft": 9,
+      "panelRight": 311,
+      "actionRight": 273
+    },
+    "390": {
+      "viewportWidth": 390,
+      "documentScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "panelClientWidth": 362,
+      "panelScrollWidth": 362,
+      "panelLeft": 13,
+      "panelRight": 377,
+      "actionRight": 277
+    }
+  },
+  "landing": {
+    "previewLabel": "ILLUSTRATIVE UI PREVIEW",
+    "fictionalLabelPresent": true,
+    "text": "ILLUSTRATIVE UI PREVIEW\nSAMPLE · NOV 2026\nSAMPLE EXPENSES · SPENT\n₹28,469\nFictional November records, not your account\nS\n·\nEARNED · INCOME\n₹65,000\nNET FLOW\n₹36,531\nBUDGET LEFT\n₹7,531\n\nNet flow = income − expenses. Not a bank balance.\n\nJUN\nJUL\nAUG\nSEP\nOCT\nNOV\nExpenses\nIncome\nFICTIONAL EXAMPLE\nA MONTH WITH MORE CLARITY\nFood & groceries\nSample entry · 03 Nov\n₹4,160\nMonthly pay\nSample entry · 01 Nov\n₹65,000\nNo account figures shown here"
+  },
+  "api": {
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync"
+      },
+      {
+        "method": "POST",
+        "path": "/api/demo/reset"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/history"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sync"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/history"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agent/query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent/history"
+      }
+    ],
+    "authMeMockSuccesses": 1,
+    "uniqueObserved": [
+      "GET /api/agent/history",
+      "GET /api/auth/me",
+      "GET /api/sync",
+      "POST /api/agent/query",
+      "POST /api/demo/reset"
+    ]
+  },
+  "screenshots": {
+    "desktopOverview": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/01-sample-overview-desktop.png",
+    "phoneOverview": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/02-sample-overview-phone.png",
+    "phoneFinancialFigures": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/05-phone-financial-figures.png",
+    "agentNetFlow": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/03-agent-net-flow.png",
+    "landingExample": "/home/ubuntu/spendwise/docs/screenshots/cia3-demo/04-landing-example.png"
+  },
+  "checks": [
+    {
+      "name": "fixture_starts_empty",
+      "status": "PASS",
+      "detail": "The no-demo fixture has no visible transactions or budgets before the sample action.",
+      "evidence": {
+        "transactions": 0,
+        "budgets": 0,
+        "period": "2026-11"
+      }
+    },
+    {
+      "name": "overview_starts_with_zero_totals",
+      "status": "PASS",
+      "detail": "Before loading samples, the empty synthetic workspace shows zero recorded expenses, income, and net flow.",
+      "evidence": [
+        {
+          "label": "Expenses",
+          "value": "₹0"
+        },
+        {
+          "label": "Income",
+          "value": "₹0"
+        },
+        {
+          "label": "Net balance",
+          "value": "₹0"
+        },
+        {
+          "label": "Budget remaining",
+          "value": "—"
+        }
+      ]
+    },
+    {
+      "name": "sample_count_starts_zero",
+      "status": "PASS",
+      "detail": "The initial workspace does not claim sample rows are present."
+    },
+    {
+      "name": "confirmation_dialog_opened",
+      "status": "PASS",
+      "detail": "Clicking the sample-load button opens the explicit confirmation dialog.",
+      "evidence": "Load sample income, expenses and budgets?\n\nThis replaces only existing synthetic demo rows with seven months of fictional transactions and sample budgets. Personal transactions and budgets remain unchanged; matching personal budgets are skipped. Samples will affect your totals and agent answers until cleared in Account & Data. No bank is connected.\n\nCancel\nLoad sample workspace"
+    },
+    {
+      "name": "confirmation_explains_synthetic_scope",
+      "status": "PASS",
+      "detail": "The confirmation clearly describes fictional rows, personal-data preservation, and that no bank is connected."
+    },
+    {
+      "name": "cancel_does_not_insert_samples",
+      "status": "PASS",
+      "detail": "Cancel closes the prompt without inserting any sample transactions.",
+      "evidence": {
+        "visibleTransactions": 0
+      }
+    },
+    {
+      "name": "confirmed_load_persisted_sample_rows",
+      "status": "PASS",
+      "detail": "The explicit confirmation persists sample rows to the real temporary backend and the UI count matches the API.",
+      "evidence": {
+        "apiSampleCount": 77,
+        "periodRows": 11
+      }
+    },
+    {
+      "name": "income_expense_and_budget_records_present",
+      "status": "PASS",
+      "detail": "The live fixture now has income, expenses, and a current-month budget, all read from the real sync endpoint.",
+      "evidence": {
+        "totals": {
+          "rows": 11,
+          "expenses": 2846900,
+          "income": 6500000,
+          "net": 3653100,
+          "budgetLimit": 3600000,
+          "budgetRemaining": 753100
+        },
+        "budgetCategories": [
+          "Food",
+          "Overall",
+          "Shopping",
+          "Transport"
+        ]
+      }
+    },
+    {
+      "name": "overview_tiles_match_real_api_totals",
+      "status": "PASS",
+      "detail": "Rendered expense, income, net-flow, and budget-left cards equal current-period totals computed from the actual API records.",
+      "evidence": {
+        "expectedFromApi": {
+          "Expenses": "₹28,469",
+          "Income": "₹65,000",
+          "Net balance": "₹36,531",
+          "Budget remaining": "₹7,531"
+        },
+        "rendered": {
+          "Expenses": "₹28,469",
+          "Income": "₹65,000",
+          "Net balance": "₹36,531",
+          "Budget remaining": "₹7,531"
+        },
+        "rawPaise": {
+          "rows": 11,
+          "expenses": 2846900,
+          "income": 6500000,
+          "net": 3653100,
+          "budgetLimit": 3600000,
+          "budgetRemaining": 753100
+        }
+      }
+    },
+    {
+      "name": "sample_copy_distinguishes_net_flow_from_bank_balance",
+      "status": "PASS",
+      "detail": "The sample panel explicitly distinguishes recorded net flow from a bank balance."
+    },
+    {
+      "name": "responsive_390px_no_horizontal_overflow",
+      "status": "PASS",
+      "detail": "At 390px, the sample workspace and page fit the viewport without horizontal scrolling or clipped actions.",
+      "evidence": {
+        "viewportWidth": 390,
+        "documentScrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "panelClientWidth": 362,
+        "panelScrollWidth": 362,
+        "panelLeft": 13,
+        "panelRight": 377,
+        "actionRight": 277
+      }
+    },
+    {
+      "name": "phone_financial_figures_visible",
+      "status": "PASS",
+      "detail": "At 390px the scrolled screenshot visibly includes all four API-verified financial cards below the sticky header.",
+      "evidence": [
+        {
+          "label": "Expenses",
+          "value": "₹28,469",
+          "top": 620.84375,
+          "bottom": 728.34375
+        },
+        {
+          "label": "Income",
+          "value": "₹65,000",
+          "top": 620.84375,
+          "bottom": 728.34375
+        },
+        {
+          "label": "Net balance",
+          "value": "₹36,531",
+          "top": 736.34375,
+          "bottom": 843.84375
+        },
+        {
+          "label": "Budget remaining",
+          "value": "₹7,531",
+          "top": 736.34375,
+          "bottom": 843.84375
+        }
+      ]
+    },
+    {
+      "name": "responsive_320px_no_horizontal_overflow",
+      "status": "PASS",
+      "detail": "At 320px, the sample workspace and page fit the viewport without horizontal scrolling or clipped actions.",
+      "evidence": {
+        "viewportWidth": 320,
+        "documentScrollWidth": 320,
+        "bodyScrollWidth": 320,
+        "panelClientWidth": 300,
+        "panelScrollWidth": 300,
+        "panelLeft": 9,
+        "panelRight": 311,
+        "actionRight": 273
+      }
+    },
+    {
+      "name": "agent_answers_from_saved_sample_records",
+      "status": "PASS",
+      "detail": "The live deterministic agent answer matches API-derived net flow and states that this is not a bank balance.",
+      "evidence": {
+        "answer": "In 2026-11, recorded expenses are ₹28,469.00 and recorded income is ₹65,000.00. Recorded net flow (income minus expenses) is ₹36,531.00. This is not your bank balance; unrecorded cash, assets and debts are not included.",
+        "expectedNet": "₹36,531",
+        "verification": "Verified against available records\nmonthly_summary"
+      }
+    },
+    {
+      "name": "agent_selected_monthly_summary_tool_and_exposed_trace",
+      "status": "PASS",
+      "detail": "The agent UI exposes the selected calculate_monthly_summary tool badge and its readable understand/plan/execute/verify/respond trace.",
+      "evidence": {
+        "tools": "TOOLS\ncalculate_monthly_summary",
+        "trace": "How this answer was reached\nunderstand\nNormalized the request and resolved supported month/category entities.\nplan\nResolved intent: monthly_summary; selected 1 read-only analysis tool(s).\nexecute\nExecuting registered read-only tools against the local database.\nverify\nChecked tool periods, expense-only aggregation, non-negative source records, and the result's stated data sufficiency.\nrespond\nComposed a concise answer from verified tool output; forecasts and anomaly flags are explicitly qualified."
+      }
+    },
+    {
+      "name": "agent_question_saved_in_real_fixture_history",
+      "status": "PASS",
+      "detail": "The real fixture stores the question/tool selection in its account-scoped recent-question history."
+    },
+    {
+      "name": "public_landing_shows_labeled_fictional_example",
+      "status": "PASS",
+      "detail": "The signed-out landing preview labels its income/spend/net/budget figures as an illustrative fictional example, separate from account data.",
+      "evidence": {
+        "previewLabel": "ILLUSTRATIVE UI PREVIEW",
+        "fictionalLabelPresent": true,
+        "text": "ILLUSTRATIVE UI PREVIEW\nSAMPLE · NOV 2026\nSAMPLE EXPENSES · SPENT\n₹28,469\nFictional November records, not your account\nS\n·\nEARNED · INCOME\n₹65,000\nNET FLOW\n₹36,531\nBUDGET LEFT\n₹7,531\n\nNet flow = income − expenses. Not a bank balance.\n\nJUN\nJUL\nAUG\nSEP\nOCT\nNOV\nExpenses\nIncome\nFICTIONAL EXAMPLE\nA MONTH WITH MORE CLARITY\nFood & groceries\nSample entry · 03 Nov\n₹4,160\nMonthly pay\nSample entry · 01 Nov\n₹65,000\nNo account figures shown here"
+      }
+    },
+    {
+      "name": "financial_and_agent_calls_reached_real_fixture",
+      "status": "PASS",
+      "detail": "Observed real UI requests include sample reset, account sync, and agent query; the harness only intercepts the online auth identity GET.",
+      "evidence": {
+        "uniqueObserved": [
+          "GET /api/agent/history",
+          "GET /api/auth/me",
+          "GET /api/sync",
+          "POST /api/agent/query",
+          "POST /api/demo/reset"
+        ],
+        "authMeMockSuccesses": 1
+      }
+    },
+    {
+      "name": "no_unhandled_browser_page_errors",
+      "status": "PASS",
+      "detail": "The tested signed-in pages raised no uncaught browser page errors.",
+      "evidence": []
+    },
+    {
+      "name": "scope_limit",
+      "status": "INFO",
+      "detail": "The landing figures are a fixed public illustration; workspace figures and agent answer were verified from the real synthetic SQLite fixture. This does not access a real user account or prove production deployment behavior."
+    }
+  ],
+  "completedAt": "2026-11-28T19:25:59.099Z"
+}

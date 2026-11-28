@@ -137,7 +137,7 @@ def understand(state: AgentState) -> AgentState:
         state.intent = "month_comparison"
     elif any(word in text for word in ("highest category", "top categor", "category breakdown", "by category", "which categor")):
         state.intent = "category_spending"
-    elif any(word in text for word in ("how much", "total", "spent", "spending", "expenses", "expense")):
+    elif any(word in text for word in ("how much", "total", "spent", "spending", "expenses", "expense", "income", "earned", "earnings", "balance", "money left")):
         state.intent = "monthly_summary"
     else:
         state.intent = "unsupported"

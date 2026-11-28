@@ -114,3 +114,14 @@ Delivery evidence: 70 backend tests, 17 frontend tests, TypeScript/build, pyrigh
 Current evidence: 74 backend tests and 17 frontend tests pass; CLI Pyright reports zero errors/warnings, and typecheck/build/compilation/dependency/worker syntax checks pass. The real-worker browser harness reports 17 passed checks with two informational install-platform caveats, including offline deep reload and retained queued edit followed by one successful sync. Live HTTPS worker activation, full asset caching and the app's real installation action were checked separately. Physical phone/OS installation remains unverified.
 
 The managed MySQL-compatible database now initializes successfully over verified TLS. One synthetic metadata marker survived replacement of development process 34882/generation 6 by 35575/generation 7 and was cleaned up; the managed financial tables remain empty. No SQLite/legacy migration occurred. A published redeploy is not verified: no published deployment exists, private-publication permission is pending, and auto-publish remains off. Detailed receipts and limits are in `docs/test-results.md`.
+
+## Complete sample workspace and CIA-3 explanation — 29 November 2026
+
+- [x] Make sample income, expense, earned/spent/net figures easy to see from Overview, with a confirmed sample-workspace action, explicit synthetic/mixed-total labels and no automatic personal-data replacement.
+- [x] Let the existing account-scoped agent answer supported earned/spent/net-flow questions from the saved dataset; distinguish income minus expenses from an actual bank balance and keep LLM/API claims accurate.
+- [x] Explain the actual APIs/architecture and compare the implementation to the supplied CIA-3 PDF, distinguishing its official requirements from the separately pasted stack recommendation; identify report/GitHub/submission gaps honestly.
+- [x] Correct the confirmed simultaneous-first-login account-creation race without overwriting an existing account or weakening identity validation.
+
+Full-suite evidence: 81 backend tests and 19 frontend tests pass; typecheck/build, Pyright zero errors/warnings, compilation/dependencies and a complete 45-asset precache pass. The updated report/viva guide explicitly retain the unfinished accessible GitHub link and academic fields. Samples remain opt-in and are not silently loaded into the user's managed account.
+
+Focused synthetic browser evidence: 19 checks pass with no failures, including real sample reset/sync/agent APIs, Cancel creating no records, matching Overview/agent figures, 320px/390px fit and all four phone financial cards visibly in view. Five current synthetic screenshots and the exact receipt are saved in `docs/screenshots/cia3-demo/`. The phone panel's desktop flex basis is removed at the mobile breakpoint to avoid unnecessary blank space before the figures. No personal managed financial rows were accessed for these captures.

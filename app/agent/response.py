@@ -9,7 +9,10 @@ def compose_response(state: AgentState) -> str:
     if state.intent == "monthly_summary":
         if result.get("category"):
             return f"In {result['period']}, recorded {result['category']} expenses are {money_text(round(result['expenses'] * 100))}. This includes expense transactions only."
-        return f"In {result['period']}, recorded expenses are {money_text(round(result['expenses'] * 100))} and recorded income is {money_text(round(result['income'] * 100))}. These are separate totals from saved records."
+        expenses_paise = round(result["expenses"] * 100)
+        income_paise = round(result["income"] * 100)
+        net_paise = income_paise - expenses_paise
+        return f"In {result['period']}, recorded expenses are {money_text(expenses_paise)} and recorded income is {money_text(income_paise)}. Recorded net flow (income minus expenses) is {money_text(net_paise)}. This is not your bank balance; unrecorded cash, assets and debts are not included."
     if state.intent == "category_spending":
         items = result["items"]
         if not items:

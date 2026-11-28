@@ -35,6 +35,8 @@ The platform supplies `MANUS_PROJECT_ID`, `MANUS_OAUTH_PORTAL_URL`, `MANUS_OAUTH
 
 `DATABASE_URL` selects durable server storage. Without it, the workspace falls back to `data/database.sqlite` for staged development; a published container's SQLite filesystem is temporary. Enabling the Manus-managed database requires a separate approval because it is one-way and development and publication share its data. Do not describe the staged SQLite setup as durable cross-device production storage. No publication or native-store release is implied by a build or checkpoint.
 
+The user has now approved and enabled this PWA project's managed database. The backend uses verified TLS and its synthetic restart marker passed read-back/cleanup. No legacy SQLite migration or native-database merge occurred. Actual published redeploy and physical installation remain unverified; automatic publication is still off.
+
 ## Phone installation and offline behavior
 
 The mobile delivery is an installable web app (PWA), not an APK or iOS binary. On a supported HTTPS origin, use the app's Install control or the browser's install menu. On iPhone/iPad Safari, use Share → Add to Home Screen. Browser and embedded-frame restrictions can affect installation; use the app's standalone page where necessary.
@@ -59,9 +61,11 @@ CSV uploads are online and account-scoped. Required columns are `description`, `
 
 The assistant supports monthly totals, category spending, two-month comparisons, budgets, anomaly review, saving prompts and next-month forecasts. Try “How much did I spend this month?”, “Compare October 2025 with September 2025”, or “Predict my expenses for next month”. Unsupported day/range queries ask for a supported calendar month rather than silently choosing one. Category-specific summary results explicitly label that their income total still covers all categories.
 
+Use **Overview → Load sample workspace → confirm** for the full fictional salary/expense/budget example. Samples are marked, preserve ordinary records, and affect this account's totals/agent answers until cleared. Earnings and net-flow prompts are supported; income minus expenses is not a bank balance. The assistant uses internal FastAPI financial tools, not Gemini/OpenAI/another hosted LLM API. External identity calls support verified sign-in only.
+
 ## Source structure and checks
 
-`app/` contains FastAPI routes, identity/session validation, SQLAlchemy models, the deterministic agent, financial tools and recovery/sync logic. `web/` contains React/Vite, shadcn/Bklit components, Motion styling, IndexedDB/outbox and the PWA shell. `tests/` uses temporary test-owned databases. `docs/` contains implementation notes and the original college-assignment report; older screenshots and report pages describe version 1 and are not evidence of the new UI.
+`app/` contains FastAPI routes, identity/session validation, SQLAlchemy models, the deterministic agent, financial tools and recovery/sync logic. `web/` contains React/Vite, shadcn/Bklit components, Motion styling, IndexedDB/outbox and the PWA shell. `tests/` uses temporary test-owned databases. `docs/` contains the current assignment report, viva guide and dated validation receipts; older version-one screenshots are historical and are not evidence of the new UI.
 
 ```bash
 .venv/bin/pytest -q
@@ -77,4 +81,6 @@ No browser screenshots or device-install claims are inferred from these checks. 
 
 ## Assignment and repository handoff
 
-The original project supports the BTAM531 CIA-3 assignment (deadline in the supplied brief: 7 December 2026). The report/viva material explains the understand → plan → execute → verify → respond agent design. Update personal academic details and the report's UI/version descriptions before submission. A Manus checkpoint is not an accessible GitHub repository link: the authorized GitHub connection/transfer remains separate. Never commit `.env`, signing keys, local databases, exported backups or private recovery copies. This upgrade is not published automatically.
+The project supports the BTAM531 CIA-3 assignment (deadline in the supplied brief: 7 December 2026). The current report/viva material explains the understand → plan → execute → verify → respond agent design. Fill the academic identity fields before submission. A Manus checkpoint is not an accessible GitHub repository link: the authorized GitHub connection/transfer remains separate. Never commit `.env`, signing keys, local databases, exported backups or private recovery copies. This upgrade is not published automatically.
+
+The current [project report](docs/project-report.md) and [viva guide](docs/viva-guide.md) distinguish the teacher's one-page PDF requirements from the pasted stack proposal. The actual implementation is React/Vite, a custom deterministic workflow, Manus OAuth and managed MySQL-compatible storage—not Next.js, LangGraph, Gemini or Firebase. The report is updated, but academic fields and an accessible GitHub link still need completion; no grade is guaranteed.
