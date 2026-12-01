@@ -114,3 +114,33 @@ class AppMeta(Base):
     __tablename__ = "app_meta"
     key: Mapped[str] = mapped_column(String(80), primary_key=True)
     value: Mapped[str] = mapped_column(String(240), nullable=False)
+
+
+class SavingsGoal(Owned, Base):
+    __tablename__ = "account_savings_goals"
+    __table_args__ = (
+        CheckConstraint("target_paise > 0", name="ck_goal_target_positive"),
+        CheckConstraint("saved_paise >= 0", name="ck_goal_saved_nonnegative"),
+        CheckConstraint("priority_bucket IN ('myself', 'friends', 'shared')", name="ck_goal_bucket"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    target_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    saved_paise: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    target_period: Mapped[str] = mapped_column(String(7), nullable=False, default="")
+    priority_bucket: Mapped[str] = mapped_column(String(16), nullable=False, default="myself")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.current_timestamp())
+
+
+class SavingsPriority(Owned, Base):
+    __tablename__ = "account_savings_priorities"
+    __table_args__ = (
+        CheckConstraint("monthly_target_paise >= 0", name="ck_priority_target_nonnegative"),
+        CheckConstraint("myself_percent >= 0 AND myself_percent <= 100", name="ck_priority_myself_pct"),
+        CheckConstraint("friends_percent >= 0 AND friends_percent <= 100", name="ck_priority_friends_pct"),
+    )
+    owner_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    monthly_target_paise: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    myself_percent: Mapped[int] = mapped_column(Integer, nullable=False, default=70)
+    friends_percent: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.current_timestamp(), onupdate=func.current_timestamp())

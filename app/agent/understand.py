@@ -125,7 +125,17 @@ def understand(state: AgentState) -> AgentState:
     state.clarification = clarification
     state.category = parse_category(text)
 
-    if any(word in text for word in ("forecast", "predict", "next month", "estimate", "project")):
+    if any(word in text for word in ("tutorial", "how do i use", "how to use", "getting started", "walkthrough")):
+        state.intent = "tutorial"
+    elif any(word in text for word in ("priorit", "myself", "friends", "allocat")) and any(word in text for word in ("save", "saving", "savings", "allocat")):
+        state.intent = "savings_priority_plan"
+    elif any(word in text for word in ("goal", "goals", "trip", "vacation")):
+        state.intent = "savings_goals"
+    elif any(word in text for word in ("save", "saving", "savings")) and any(word in text for word in ("predict", "next month", "forecast", "target", "how much can i save")):
+        state.intent = "savings_forecast"
+    elif any(word in text for word in ("shopping", "food")) and any(word in text for word in ("save", "saving", "savings", "track", "working", "same thing")):
+        state.intent = "category_savings_check"
+    elif any(word in text for word in ("forecast", "predict", "next month", "estimate", "project")):
         state.intent = "forecast"
     elif any(word in text for word in ("unusual", "anomal", "suspicious", "outlier")):
         state.intent = "anomalies"

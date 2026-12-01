@@ -23,6 +23,7 @@ from app.models import Account, OAuthNonce
 
 COOKIE = "webdev_app_session"
 NONCE_COOKIE = "spendwise_oauth_nonce"
+_LOCAL_FALLBACK_SECRET = secrets.token_urlsafe(32)
 router = APIRouter(prefix="/api/auth", tags=["account"])
 
 
@@ -30,6 +31,15 @@ router = APIRouter(prefix="/api/auth", tags=["account"])
 class Principal:
     id: str
     name: str
+
+
+def _is_oauth_configured() -> bool:
+    keys = ("MANUS_PROJECT_ID", "MANUS_OAUTH_PORTAL_URL", "MANUS_OAUTH_API_URL", "MANUS_JWT_SECRET")
+    return all(os.getenv(key, "") for key in keys)
+
+
+def _local_settings() -> tuple[str, str]:
+    return "local", os.getenv("SPENDWISE_LOCAL_SECRET") or _LOCAL_FALLBACK_SECRET
 
 
 def _settings() -> tuple[str, str, str, str]:
@@ -75,7 +85,12 @@ def current_principal(request: Request) -> Principal:
     token = request.cookies.get(COOKIE)
     if not token:
         raise HTTPException(401, "Sign in to access your private workspace.")
-    project, _, api, secret = _settings()
+    oauth_enabled = _is_oauth_configured()
+    if oauth_enabled:
+        project, _, api, secret = _settings()
+    else:
+        project, secret = _local_settings()
+        api = ""
     try:
         claims = jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp", "appId", "openId"], "verify_aud": False})
         if claims["appId"] != project or not isinstance(claims["openId"], str) or not claims["openId"]:
@@ -86,6 +101,8 @@ def current_principal(request: Request) -> Principal:
     with request.app.state.session_factory() as session:
         account = session.get(Account, owner)
         if account is None:
+            if not oauth_enabled:
+                raise HTTPException(401, "Sign in to access your private workspace.")
             # Gateway/Preview sessions skip our callback: resolve identity here as well.
             info = _rpc(api, "GetUserInfoWithJwt", {"jwtToken": token, "projectId": project})
             if info.get("openId") != claims["openId"]:
@@ -107,11 +124,12 @@ def me(request: Request):
 
 @router.get("/login")
 def login(request: Request, origin: str):
-    project, portal, _, secret = _settings()
+    oauth_enabled = _is_oauth_configured()
     parsed = urlsplit(origin)
+    allowed_schemes = ("https",) if oauth_enabled else ("http", "https")
     # The browser supplies its actual public origin; never use the internal Host for redirects.
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
-        raise HTTPException(422, "Sign-in requires a valid HTTPS application origin.")
+    if parsed.scheme not in allowed_schemes or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise HTTPException(422, "Sign-in requires a valid application origin.")
     browser_origin = request.headers.get("origin")
     referer = request.headers.get("referer")
     ref_origin = None
@@ -120,6 +138,10 @@ def login(request: Request, origin: str):
         ref_origin = f"{ref.scheme}://{ref.netloc}"
     if origin.rstrip("/") not in (browser_origin, ref_origin):
         raise HTTPException(400, "Start sign-in from the application page.")
+    from fastapi.responses import JSONResponse
+    if not oauth_enabled:
+        return JSONResponse({"url": origin.rstrip("/") + "/api/auth/local-login"})
+    project, portal, _, secret = _settings()
     redirect_uri = origin.rstrip("/") + "/api/auth/callback"
     nonce = secrets.token_urlsafe(32)
     state = base64.b64encode(json.dumps({"redirectUri": redirect_uri, "nonce": nonce}).encode()).decode()
@@ -127,9 +149,36 @@ def login(request: Request, origin: str):
     with request.app.state.session_factory() as session:
         session.add(OAuthNonce(id=hashlib.sha256(nonce.encode()).hexdigest(), expires_at=datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=10)))
         session.commit()
-    from fastapi.responses import JSONResponse
     response = JSONResponse({"url": portal.rstrip("/") + "/app-auth?" + urlencode({"appId": project, "redirectUri": redirect_uri, "state": state, "responseType": "code"})})
     response.set_cookie(NONCE_COOKIE, nonce_cookie, max_age=600, httponly=True, secure=True, samesite="none", path="/api/auth")
+    return response
+
+
+@router.get("/local-login")
+def local_login(request: Request):
+    """Sign in with a local account when Manus OAuth credentials are not configured."""
+    if _is_oauth_configured():
+        raise HTTPException(404, "Not found")
+    project, secret = _local_settings()
+    open_id = "local-user"
+    owner = _account_id(open_id, project)
+    with request.app.state.session_factory() as session:
+        account = session.get(Account, owner)
+        if account is None:
+            account = _create_verified_account(session, owner, "Local User")
+    lifetime = 7 * 24 * 3600
+    token = jwt.encode({"openId": open_id, "appId": project, "name": account.name, "exp": int(time.time()) + lifetime}, secret, algorithm="HS256")
+    is_https = request.url.scheme == "https"
+    response = RedirectResponse("/overview", status_code=303)
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=lifetime,
+        httponly=True,
+        secure=is_https,
+        samesite="none" if is_https else "lax",
+        path="/",
+    )
     return response
 
 
@@ -169,9 +218,11 @@ def callback(request: Request, code: str, state: str):
 
 
 @router.post("/logout")
-def logout():
+def logout(request: Request):
     from fastapi.responses import JSONResponse
+    is_https = request.url.scheme == "https"
+    samesite = "none" if is_https else "lax"
     response = JSONResponse({"ok": True})
-    response.delete_cookie(COOKIE, path="/", secure=True, samesite="none")
-    response.delete_cookie(NONCE_COOKIE, path="/api/auth", secure=True, samesite="none")
+    response.delete_cookie(COOKIE, path="/", secure=is_https, samesite=samesite)
+    response.delete_cookie(NONCE_COOKIE, path="/api/auth", secure=is_https, samesite=samesite)
     return response

@@ -19,7 +19,6 @@ export function formatPaise(paise: number, rounded = false): string {
 }
 
 export function paiseFromAmount(value: unknown, fallback = 0): number {
-  if (typeof value === "number" && Number.isSafeInteger(value)) return value;
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   const paise = Math.round(number * 100);

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth-context";
+import { ThemeProvider } from "@/lib/theme-context";
 
 const PrivateAccessGate = lazy(() => import("@/components/PrivateAccessGate").then((module) => ({ default: module.PrivateAccessGate })));
 const LandingPage = lazy(() => import("@/pages/LandingPage").then((module) => ({ default: module.LandingPage })));
@@ -35,5 +36,5 @@ function RouteTree() {
 }
 
 export function App() {
-  return <AuthProvider><RouteTree /></AuthProvider>;
+  return <ThemeProvider><AuthProvider><RouteTree /></AuthProvider></ThemeProvider>;
 }

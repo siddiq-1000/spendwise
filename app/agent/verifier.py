@@ -140,6 +140,23 @@ def verify(state: AgentState) -> bool:
                 actual = _numbers(item.get("actual_spent"))
                 if not item.get("suggestion") or actual is None or actual[0] < 0:
                     return False
+        elif call.name == "predict_next_month_savings":
+            nums = _numbers(result.get("projected_income"), result.get("projected_expenses"), result.get("projected_savings"), result.get("savings_target"))
+            if nums is None or not result.get("target_period"):
+                return False
+        elif call.name == "analyze_savings_goals":
+            if not isinstance(result.get("items"), list) or not _finite_number(result.get("monthly_net_savings")):
+                return False
+        elif call.name == "calculate_savings_priority_allocation":
+            nums = _numbers(result.get("myself_amount"), result.get("friends_amount"), result.get("allocated_pool"))
+            if nums is None or (result.get("myself_percent", 0) + result.get("friends_percent", 0) != 100):
+                return False
+        elif call.name == "evaluate_category_savings":
+            if not isinstance(result.get("items"), list) or not result.get("period"):
+                return False
+        elif call.name == "get_app_tutorial":
+            if not isinstance(result.get("steps"), list) or not result["steps"]:
+                return False
         else:
             return False
     return True

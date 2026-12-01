@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Activity, ArrowLeftRight, Bot, CalendarDays, CircleUserRound,
+  Activity, ArrowLeftRight, BookOpen, Bot, CalendarDays, CircleUserRound,
   Gauge, Menu, WalletCards, X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { ConflictCenter } from "@/components/ConflictCenter";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { TutorialModal } from "@/components/TutorialModal";
 import { useAuthSession } from "@/lib/auth-context";
 import { useWorkspace } from "@/lib/workspace-context";
 import { monthLabel } from "@/lib/money";
@@ -132,6 +134,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const auth = useAuthSession();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [installed, setInstalled] = useState(() => readStandaloneDisplayMode());
   const reducedMotion = useReducedMotion();
   const meta = pageMeta[location.pathname] ?? pageMeta["/overview"];
@@ -153,6 +156,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
           </div>
           {!installed && <nav className="browser-navigation" aria-label="Main navigation">{navigation.map((item) => <NavigationLink key={item.path} item={item} mode="top" />)}</nav>}
           <div className="topbar-actions">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setTutorialOpen(true)} title="Open quick tutorial" aria-label="Open quick tutorial"><BookOpen size={15} /></Button>
+            <ThemeSwitcher compact />
             <label className="month-picker-wrap" title={`Selected month · ${monthLabel(workspace.period)}`}>
               <CalendarDays size={15} aria-hidden="true" />
               <input type="month" aria-label="Select reporting month" value={workspace.period} onChange={(event) => event.target.value && workspace.setPeriod(event.target.value)} />
@@ -186,6 +191,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         )}
       </div>
       <BubbleNavigation open={menuOpen} setOpen={setMenuOpen} />
+      <TutorialModal open={tutorialOpen} onOpenChange={setTutorialOpen} />
     </div>
   );
 }

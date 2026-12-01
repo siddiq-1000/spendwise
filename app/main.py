@@ -14,7 +14,7 @@ from sqlalchemy import text
 load_dotenv()
 
 from app import auth  # noqa: E402
-from app.api import agent, analysis, budgets, dashboard, recovery, sync, transactions  # noqa: E402
+from app.api import agent, analysis, budgets, dashboard, goals, recovery, sync, transactions  # noqa: E402
 from app.config import database_url, project_path  # noqa: E402
 from app.database import initialize_database, make_engine, make_session_factory  # noqa: E402
 
@@ -93,7 +93,7 @@ def create_app(*, db_url: str | None = None, seed_demo: bool = False) -> FastAPI
         return FileResponse(dist / "brand-mark.svg", media_type="image/svg+xml", headers={"Cache-Control": "no-cache"})
 
     app.include_router(auth.router)
-    for router in (dashboard.router, transactions.router, budgets.router, analysis.router, agent.router, sync.router, recovery.router):
+    for router in (dashboard.router, transactions.router, budgets.router, goals.router, analysis.router, agent.router, sync.router, recovery.router):
         app.include_router(router)
     app.mount("/assets", StaticFiles(directory=str(dist / "assets"), check_dir=False), name="assets")
     # Fixed PWA icons are public assets only, never authenticated responses.

@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/BrandMark";
 import { InstallPwaButton } from "@/components/InstallPwaButton";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useAuthSession } from "@/lib/auth-context";
 import { formatPaise } from "@/lib/money";
 
@@ -22,6 +23,7 @@ export function LandingPage() {
         <Link to="/" aria-label="Spendwise home"><BrandMark /></Link>
         <div className="landing-header-actions">
           <span className="landing-header-note"><span className="status-dot" /> YOUR MONEY, IN FOCUS</span>
+          <ThemeSwitcher />
           {hasWorkspace
             ? <Link to="/overview"><Button variant="outline">Open your workspace<ArrowRight size={15} /></Button></Link>
             : <Button variant="ghost" onClick={() => void auth.signIn()} disabled={auth.loginBusy}>{auth.loginBusy ? "Connecting…" : "Sign in"}</Button>}

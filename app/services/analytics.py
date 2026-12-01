@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agent.understand import shift_period
-from app.models import Budget, Transaction
+from app.models import Budget, SavingsGoal, SavingsPriority, Transaction
 from app.services.money import rupees
 
 
@@ -214,3 +214,139 @@ def saving_recommendations(session: Session, period: str) -> dict[str, Any]:
         budget = budget_by_category.get(top["category"], {})
         suggestions.append({"category": top["category"], "actual_spent": top["amount"], "budget": budget.get("limit"), "status": budget.get("status", "no_category_budget"), "suggestion": f"Review recurring or discretionary {top['category'].lower()} spending, the largest recorded category this month ({top['percent']:.1f}% of expenses)."})
     return {"period": period, "suggestions": suggestions[:3], "note": "Practical prompts based only on recorded expenses and budget progress; not guaranteed financial advice."}
+
+
+def _shift_period_ym(period: str, delta: int) -> str:
+    year, month = map(int, period.split("-"))
+    absolute = year * 12 + month - 1 + delta
+    return f"{absolute // 12:04d}-{absolute % 12 + 1:02d}"
+
+
+def predict_next_month_savings(session: Session, reference_period: str) -> dict:
+    fc = forecast(session, reference_period)
+    target_period = fc["target_period"]
+    ref_summary = monthly_summary(session, reference_period)
+    income_samples: list[float] = []
+    for item in fc.get("history", []):
+        s = monthly_summary(session, item["period"])
+        if s["income"] > 0:
+            income_samples.append(s["income"])
+    if ref_summary["income"] > 0:
+        income_samples.append(ref_summary["income"])
+    projected_income = round(sum(income_samples) / len(income_samples), 2) if income_samples else 0.0
+    projected_expenses = fc["prediction"] if fc["prediction"] is not None else ref_summary["expenses"]
+    projected_savings = round(projected_income - projected_expenses, 2)
+
+    priority = session.scalar(select(SavingsPriority))
+    custom_target = rupees(priority.monthly_target_paise) if priority and priority.monthly_target_paise > 0 else 0.0
+    savings_target = custom_target if custom_target > 0 else round(max(0.0, projected_income * 0.2), 2)
+    target_source = "user_target" if custom_target > 0 else "suggested_20_percent"
+    target_gap = round(projected_savings - savings_target, 2)
+    return {
+        "reference_period": reference_period,
+        "target_period": target_period,
+        "projected_income": projected_income,
+        "projected_expenses": round(projected_expenses, 2),
+        "projected_savings": projected_savings,
+        "savings_target": savings_target,
+        "target_source": target_source,
+        "target_gap": target_gap,
+        "on_track": projected_savings >= savings_target,
+        "note": "Estimate based on recorded income and forecasted expenses; not a guaranteed bank balance.",
+    }
+
+
+def analyze_savings_goals(session: Session, period: str) -> dict:
+    goals = session.scalars(select(SavingsGoal).order_by(SavingsGoal.id.desc())).all()
+    summary = monthly_summary(session, period)
+    monthly_net = max(0.0, round(summary["income"] - summary["expenses"], 2))
+    items = []
+    for row in goals:
+        target = rupees(row.target_paise)
+        saved = rupees(row.saved_paise)
+        remaining = round(max(0.0, target - saved), 2)
+        percent = round(min(100.0, (saved / target) * 100), 1) if target > 0 else 0.0
+        est_months = round(remaining / monthly_net, 1) if monthly_net > 0 and remaining > 0 else (0.0 if remaining == 0 else None)
+        items.append({
+            "id": row.id,
+            "title": row.title,
+            "target": target,
+            "saved": saved,
+            "remaining": remaining,
+            "percent": percent,
+            "target_period": row.target_period,
+            "priority_bucket": row.priority_bucket,
+            "estimated_months": est_months,
+        })
+    return {
+        "period": period,
+        "monthly_net_savings": monthly_net,
+        "items": items,
+        "note": "Goal progress is based on saved amounts you recorded and current monthly net flow.",
+    }
+
+
+def calculate_savings_priority_allocation(session: Session, period: str) -> dict:
+    priority = session.scalar(select(SavingsPriority))
+    myself_pct = priority.myself_percent if priority else 70
+    friends_pct = priority.friends_percent if priority else 30
+    target_amount = rupees(priority.monthly_target_paise) if priority and priority.monthly_target_paise > 0 else 0.0
+    summary = monthly_summary(session, period)
+    monthly_net = max(0.0, round(summary["income"] - summary["expenses"], 2))
+    pool = target_amount if target_amount > 0 else monthly_net
+    myself_amount = round(pool * (myself_pct / 100.0), 2)
+    friends_amount = round(pool - myself_amount, 2)
+    return {
+        "period": period,
+        "monthly_target": target_amount,
+        "monthly_net_savings": monthly_net,
+        "allocated_pool": pool,
+        "myself_percent": myself_pct,
+        "friends_percent": friends_pct,
+        "myself_amount": myself_amount,
+        "friends_amount": friends_amount,
+        "note": "Allocations split your monthly savings target (or net flow if no target is set) by your Myself/Friends priority percentages.",
+    }
+
+
+def evaluate_category_savings(session: Session, period: str, categories: list[str] | None = None) -> dict:
+    selected = categories or ["Shopping", "Food"]
+    prev_period = _shift_period_ym(period, -1)
+    budgets = {item["category"]: item for item in budget_status(session, period)}
+    items = []
+    for cat in selected:
+        cur = monthly_summary(session, period, cat)["expenses"]
+        prev = monthly_summary(session, prev_period, cat)["expenses"]
+        diff = round(cur - prev, 2)
+        saved_vs_last = round(prev - cur, 2)
+        budget = budgets.get(cat)
+        working_well = diff <= 0 and (budget is None or budget["status"] != "exceeded")
+        items.append({
+            "category": cat,
+            "current_spent": cur,
+            "previous_spent": prev,
+            "change": diff,
+            "saved_vs_last_month": saved_vs_last,
+            "budget_limit": budget["limit"] if budget else None,
+            "budget_status": budget["status"] if budget else "no_budget",
+            "working_well": working_well,
+        })
+    return {
+        "period": period,
+        "previous_period": prev_period,
+        "items": items,
+        "note": "Compares this month's category spending against last month and any category budget.",
+    }
+
+
+def get_app_tutorial() -> dict:
+    return {
+        "steps": [
+            "1. Add Income & Expenses: Open Transactions and click 'Add transaction' (or 'Import CSV' for bulk upload).",
+            "2. Set Monthly Budgets & Trip Goals: Open Budgets to set category limits, add savings goals (e.g. Trip), and set your monthly savings target.",
+            "3. Set Savings Priorities: On Budgets, choose how to split monthly savings between Myself and Friends (must total 100%).",
+            "4. Check Insights: Review anomaly flags and next-month expense forecasts on Insights.",
+            "5. Ask Spendwise: Ask about monthly totals, savings predictions, trip goals, Myself vs Friends splits, or Shopping/Food savings.",
+        ],
+        "note": "All answers are calculated directly from your stored records—no external LLM API key is required.",
+    }

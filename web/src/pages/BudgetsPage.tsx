@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { SavingsGoalsPanel } from "@/components/SavingsGoalsPanel";
 import { EmptyState } from "@/components/Surface";
 import { useWorkspace } from "@/lib/workspace-context";
 import { buildBudgetViews, decimalAmountFromPaise, formatPaise, monthKey, monthLabel, parseMoneyInput } from "@/lib/money";
@@ -132,6 +133,7 @@ export function BudgetsPage() {
           })}
         </div>
       ) : <EmptyState title="No budget limits for this month" description="Set an overall limit or create category budgets. Spendwise compares each plan with your recorded expenses." icon="budget" action={<Button onClick={openNew}><CirclePlus size={15} />Set a budget</Button>} />}
+      <SavingsGoalsPanel />
       <p className="page-disclaimer">Budget status is computed from saved transaction records on this device. Income is never counted as spending. Offline edits are not presented as server-confirmed.</p>
       <BudgetEditor key={editing?.sync_id ?? "new"} open={editorOpen} onOpenChange={setEditorOpen} record={editing} onSaved={setNotice} />
       <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open) setDeleting(null); }} title="Delete this budget?" description={deleting ? `${deleting.category} · ${monthLabel(deleting.period)} · ${formatPaise(deleting.limit_paise)}. The budget remains visible in the server snapshot until the delete is accepted.` : "This budget will be marked deleted."} confirmLabel="Delete budget" onConfirm={remove} />

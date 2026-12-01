@@ -74,4 +74,15 @@ def plan(state: AgentState) -> AgentState:
         state.tool_calls = [ToolCall("forecast_monthly_spending", {"reference_period": reference})]
     elif state.intent == "saving_suggestions":
         state.tool_calls = [ToolCall("generate_saving_recommendations", {"period": period})]
+    elif state.intent == "savings_forecast":
+        state.tool_calls = [ToolCall("predict_next_month_savings", {"reference_period": state.requested_period})]
+    elif state.intent == "savings_goals":
+        state.tool_calls = [ToolCall("analyze_savings_goals", {"period": period})]
+    elif state.intent == "savings_priority_plan":
+        state.tool_calls = [ToolCall("calculate_savings_priority_allocation", {"period": period})]
+    elif state.intent == "category_savings_check":
+        cats = [c for c in ("Shopping", "Food", "Transport", "Entertainment", "Utilities", "Housing", "Health", "Education") if c.casefold() in text]
+        state.tool_calls = [ToolCall("evaluate_category_savings", {"period": period, "categories": cats or ["Shopping", "Food"]})]
+    elif state.intent == "tutorial":
+        state.tool_calls = [ToolCall("get_app_tutorial", {})]
     return state
